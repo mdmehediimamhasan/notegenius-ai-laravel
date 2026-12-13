@@ -188,7 +188,7 @@ While developing, run `npm run dev` in a second terminal instead of `npm run bui
 NoteGenius runs on **[Render](https://render.com)** (free web service, Docker) with a **[Neon](https://neon.com)** database (free Postgres). No credit card is needed for either.
 
 ### 1. Create the database on Neon
-1. Sign up at [neon.com](https://neon.com) and create a project (choose the region closest to you, e.g. *Singapore*).
+1. Sign up at [neon.com](https://neon.com) and create a project (choose a region, and use the matching Render region in `render.yaml`).
 2. On the project dashboard, click **Connect** and copy the connection string. It looks like
    `postgresql://user:password@ep-xxxx.ap-southeast-1.aws.neon.tech/neondb?sslmode=require`
 
