@@ -52,7 +52,7 @@ return [
 
     'openrouter' => [
         'key' => env('OPENROUTER_API_KEY'),
-        'models' => array_filter(explode(',', env('OPENROUTER_MODELS', 'inclusionai/ling-3.0-flash-fin:free,nvidia/nemotron-3.5-lightning:free,meta-llama/llama-3.3-70b-instruct:free,deepseek/deepseek-r1:free'))),
+        'models' => array_filter(explode(',', env('OPENROUTER_MODELS', 'nvidia/nemotron-3.5-lightning:free,meta-llama/llama-3.3-70b-instruct'))),
     ],
 
     'mistral' => [

@@ -324,6 +324,12 @@ document.addEventListener('alpine:init', () => {
         messages: history,
         input: '',
         thinking: false,
+        suggestions: [
+            'Summarise this note in 5 bullet points',
+            'What are the key terms and their meanings?',
+            'Explain the hardest idea simply, with an example',
+            'Give me 3 likely exam questions from this',
+        ],
         init() { this.$nextTick(() => this.scroll()); },
         scroll() { this.$refs.log.scrollTop = this.$refs.log.scrollHeight; },
         escape(s) {
@@ -336,6 +342,7 @@ document.addEventListener('alpine:init', () => {
             if (!message || this.thinking) return;
             this.messages.push({ role: 'user', html: this.escape(message) });
             this.input = '';
+            if (this.$refs.input) this.$refs.input.style.height = 'auto';
             this.thinking = true;
             this.$nextTick(() => this.scroll());
             try {
@@ -353,6 +360,35 @@ document.addEventListener('alpine:init', () => {
                 this.thinking = false;
                 this.$nextTick(() => this.scroll());
             }
+        },
+    }));
+
+    /* ---------- Note page: "Ask AI" on selected text ---------- */
+    Alpine.data('selectionAsk', () => ({
+        visible: false,
+        top: 0,
+        left: 0,
+        text: '',
+        init() {
+            const update = () => {
+                const sel = window.getSelection();
+                const text = sel?.toString().trim() || '';
+                const node = sel?.anchorNode?.parentElement;
+                if (text.length < 3 || !node?.closest('[data-askable]')) return (this.visible = false);
+                const rect = sel.getRangeAt(0).getBoundingClientRect();
+                this.text = text.slice(0, 1200);
+                this.top = Math.max(8, rect.top - 44);
+                this.left = Math.min(window.innerWidth - 60, Math.max(60, rect.left + rect.width / 2));
+                this.visible = true;
+            };
+            document.addEventListener('mouseup', () => setTimeout(update, 0));
+            document.addEventListener('keyup', (e) => e.shiftKey && update());
+            document.addEventListener('scroll', () => (this.visible = false), true);
+        },
+        ask() {
+            this.visible = false;
+            window.dispatchEvent(new CustomEvent('ask-ai', { detail: `Explain this part of my note:\n"${this.text}"` }));
+            window.getSelection()?.removeAllRanges();
         },
     }));
 

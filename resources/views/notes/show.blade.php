@@ -5,14 +5,18 @@
         $tabs = [
             'notes' => ['AI notes', 'spark'],
             'transcript' => ['Transcript', 'text'],
-            'chat' => ['Ask AI', 'chat'],
             'quiz' => ['Quiz', 'quiz'],
             'flashcards' => ['Flashcards', 'cards'],
         ];
+        $openChat = $tab === 'chat';
         $tab = array_key_exists($tab, $tabs) ? $tab : 'notes';
+        $chatHistory = $note->chatMessages->map(fn ($m) => [
+            'role' => $m->role,
+            'html' => (string) Str::markdown($m->content, ['html_input' => 'escape', 'allow_unsafe_links' => false]),
+        ]);
     @endphp
 
-    <div x-data="{ tab: '{{ $tab }}', editingTitle: false }"
+    <div x-data="{ tab: '{{ $tab }}', editingTitle: false, chatOpen: {{ $openChat ? 'true' : 'false' }} }"
         x-init="$watch('tab', t => history.replaceState(null, '', '?tab=' + t))">
 
         <a href="{{ route('notes.index') }}" class="no-print inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
@@ -92,8 +96,10 @@
             </div>
         @endif
 
+        <div class="mt-6 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <div class="min-w-0">
         {{-- Tabs --}}
-        <div class="no-print mt-6 overflow-x-auto">
+        <div class="no-print overflow-x-auto">
             <div class="inline-flex gap-1 rounded-xl bg-surface-2 p-1" role="tablist">
                 @foreach ($tabs as $key => [$label, $icon])
                     <button type="button" role="tab" class="tab" :class="tab === '{{ $key }}' && 'active'" :aria-selected="tab === '{{ $key }}'" @click="tab = '{{ $key }}'">
@@ -114,7 +120,7 @@
                         <x-icon name="copy" :size="15" /> <span x-text="copied ? 'Copied' : 'Copy Markdown'"></span>
                     </button>
                 </div>
-                <article class="note-prose">{!! $note->notesHtml() !!}</article>
+                <article class="note-prose" data-askable>{!! $note->notesHtml() !!}</article>
             @else
                 <p class="py-10 text-center text-muted">No AI notes yet. Use <strong>Regenerate</strong> to create them from the transcript.</p>
             @endif
@@ -136,58 +142,13 @@
                     <button @click="edit = !edit" class="btn-ghost !min-h-9 text-xs"><x-icon name="edit" :size="15" /> <span x-text="edit ? 'Cancel' : 'Edit'"></span></button>
                 </div>
             </div>
-            <div x-show="!edit" class="max-w-3xl leading-relaxed whitespace-pre-line">{{ $note->transcript ?: 'No transcript yet.' }}</div>
+            <div x-show="!edit" data-askable class="max-w-3xl leading-relaxed whitespace-pre-line">{{ $note->transcript ?: 'No transcript yet.' }}</div>
             <form x-show="edit" x-cloak method="POST" action="{{ route('notes.update', $note) }}" class="space-y-3">
                 @csrf @method('PATCH')
                 <label for="transcript-edit" class="sr-only">Transcript</label>
                 <textarea id="transcript-edit" name="transcript" rows="16" class="field leading-relaxed">{{ $note->transcript }}</textarea>
                 <p class="text-sm text-muted">Fix any misheard words, save, then press <strong>Regenerate</strong> for better notes.</p>
                 <button class="btn-primary">Save transcript</button>
-            </form>
-        </section>
-
-        {{-- Chat --}}
-        <section x-show="tab === 'chat'" x-cloak class="card mt-4 flex h-[70vh] min-h-[28rem] flex-col"
-            x-data="chat('{{ route('notes.chat', $note) }}', @js($note->chatMessages->map(fn ($m) => ['role' => $m->role, 'html' => (string) Str::markdown($m->content, ['html_input' => 'escape', 'allow_unsafe_links' => false])])))">
-            <div class="flex items-center justify-between border-b border-line px-5 py-3">
-                <p class="text-sm text-muted">Answers come only from this note.</p>
-                @if ($note->chatMessages->count())
-                    <form method="POST" action="{{ route('notes.chat.clear', $note) }}" onsubmit="return confirm('Clear this conversation?')">
-                        @csrf @method('DELETE')
-                        <button class="text-sm text-muted hover:text-red-500">Clear chat</button>
-                    </form>
-                @endif
-            </div>
-            <div x-ref="log" class="flex-1 space-y-4 overflow-y-auto p-5">
-                <template x-if="!messages.length">
-                    <div class="py-6 text-center">
-                        <span class="mx-auto grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand-ink"><x-icon name="chat" :size="22" /></span>
-                        <p class="mt-3 font-semibold">Ask anything about this note</p>
-                        <div class="mt-4 flex flex-wrap justify-center gap-2">
-                            <template x-for="s in ['Summarise this in 3 bullet points', 'What are the key terms I should know?', 'Explain the hardest idea simply', 'What should I do next?']">
-                                <button @click="send(s)" class="rounded-full border border-line px-3 py-1.5 text-sm hover:border-brand/50 hover:bg-brand-soft" x-text="s"></button>
-                            </template>
-                        </div>
-                    </div>
-                </template>
-                <template x-for="(m, i) in messages" :key="i">
-                    <div class="flex" :class="m.role === 'user' ? 'justify-end' : 'justify-start'">
-                        <div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-[15px]"
-                            :class="m.role === 'user' ? 'bg-brand text-white rounded-br-md' : 'bg-surface-2 rounded-bl-md'">
-                            <div class="note-prose prose-sm" :class="m.role === 'user' && '[&_*]:!text-white'" x-html="m.html"></div>
-                        </div>
-                    </div>
-                </template>
-                <div x-show="thinking" class="flex gap-1.5 px-2" aria-label="AI is thinking">
-                    <span class="size-2 animate-bounce rounded-full bg-muted"></span>
-                    <span class="size-2 animate-bounce rounded-full bg-muted [animation-delay:150ms]"></span>
-                    <span class="size-2 animate-bounce rounded-full bg-muted [animation-delay:300ms]"></span>
-                </div>
-            </div>
-            <form @submit.prevent="send()" class="flex gap-2 border-t border-line p-3">
-                <label for="chat-input" class="sr-only">Message</label>
-                <input id="chat-input" x-model="input" :disabled="thinking" class="field" placeholder="Ask a question about this note…" autocomplete="off">
-                <button class="btn-primary" :disabled="thinking || !input.trim()" aria-label="Send"><x-icon name="send" :size="18" /></button>
             </form>
         </section>
 
@@ -285,5 +246,77 @@
                 @endif
             @endif
         </section>
+        </div>
+
+        {{-- Chatbot about this note: side panel on wide screens, bottom sheet on phones --}}
+        <div x-show="chatOpen" x-cloak x-transition.opacity @click="chatOpen = false" class="no-print fixed inset-0 z-40 bg-black/50 xl:hidden"></div>
+        <aside id="note-chat" aria-label="Chat about this note"
+            :class="chatOpen ? 'translate-y-0' : 'translate-y-full'"
+            class="no-print card fixed inset-x-0 bottom-0 z-50 flex h-[85vh] flex-col rounded-b-none transition-transform duration-300
+                xl:sticky xl:top-24 xl:z-auto xl:h-[calc(100vh-16rem)] xl:min-h-[26rem] xl:translate-y-0 xl:rounded-b-2xl"
+            x-data="chat('{{ route('notes.chat', $note) }}', @js($chatHistory))"
+            @ask-ai.window="chatOpen = true; input = $event.detail; $nextTick(() => $refs.input.focus())">
+            <div class="flex items-center gap-3 border-b border-line px-4 py-3">
+                <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-brand text-white"><x-icon name="spark" :size="17" /></span>
+                <div class="min-w-0 flex-1">
+                    <p class="font-semibold leading-tight">Ask this note</p>
+                    <p class="truncate text-xs text-muted">Answers only from “{{ Str::limit($note->title, 40) }}”</p>
+                </div>
+                <form method="POST" action="{{ route('notes.chat.clear', $note) }}" x-show="messages.length" onsubmit="return confirm('Clear this conversation?')">
+                    @csrf @method('DELETE')
+                    <button class="grid size-9 place-items-center rounded-lg text-muted hover:bg-red-500/10 hover:text-red-500" title="Clear chat" aria-label="Clear chat"><x-icon name="trash" :size="16" /></button>
+                </form>
+                <button type="button" @click="chatOpen = false" class="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-2 xl:hidden" aria-label="Close chat"><x-icon name="x" :size="18" /></button>
+            </div>
+
+            <div x-ref="log" class="flex-1 space-y-4 overflow-y-auto p-4" aria-live="polite">
+                <template x-if="!messages.length">
+                    <div class="pt-4">
+                        <p class="text-sm text-muted">Ask a question, or select any text in the note and press <strong class="text-ink">Ask AI</strong>.</p>
+                        <div class="mt-4 grid gap-2">
+                            <template x-for="s in suggestions">
+                                <button @click="send(s)" class="rounded-xl border border-line px-3 py-2.5 text-left text-sm hover:border-brand/50 hover:bg-brand-soft" x-text="s"></button>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+                <template x-for="(m, i) in messages" :key="i">
+                    <div class="flex" :class="m.role === 'user' ? 'justify-end' : 'justify-start'">
+                        <div class="max-w-[90%] rounded-2xl px-3.5 py-2 text-[15px]"
+                            :class="m.role === 'user' ? 'bg-brand text-white rounded-br-md' : 'bg-surface-2 rounded-bl-md'">
+                            <div class="note-prose prose-sm" :class="m.role === 'user' && '[&_*]:!text-white'" x-html="m.html"></div>
+                        </div>
+                    </div>
+                </template>
+                <div x-show="thinking" class="flex gap-1.5 px-2 py-1" aria-label="AI is thinking">
+                    <span class="size-2 animate-bounce rounded-full bg-muted"></span>
+                    <span class="size-2 animate-bounce rounded-full bg-muted [animation-delay:150ms]"></span>
+                    <span class="size-2 animate-bounce rounded-full bg-muted [animation-delay:300ms]"></span>
+                </div>
+            </div>
+
+            <form @submit.prevent="send()" class="flex items-end gap-2 border-t border-line p-3">
+                <label for="chat-input" class="sr-only">Message</label>
+                <textarea id="chat-input" x-ref="input" x-model="input" rows="1" :disabled="thinking"
+                    @keydown.enter="if (!$event.shiftKey) { $event.preventDefault(); send() }"
+                    @input="$el.style.height = 'auto'; $el.style.height = Math.min($el.scrollHeight, 140) + 'px'"
+                    class="field max-h-36 resize-none" placeholder="Ask about this note…"></textarea>
+                <button class="btn-primary !px-3" :disabled="thinking || !input.trim()" aria-label="Send"><x-icon name="send" :size="18" /></button>
+            </form>
+        </aside>
+        </div>
+
+        {{-- Phone: open the chat --}}
+        <button type="button" @click="chatOpen = true" x-show="!chatOpen"
+            class="no-print fixed right-4 bottom-4 z-30 inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-5 font-semibold text-white shadow-xl shadow-black/30 xl:hidden">
+            <x-icon name="chat" :size="18" /> Ask AI
+        </button>
+
+        {{-- Floating "Ask AI" for selected note text --}}
+        <button type="button" x-data="selectionAsk" x-show="visible" x-cloak :style="`top:${top}px;left:${left}px`"
+            @mousedown.prevent @click="ask()"
+            class="no-print fixed z-50 inline-flex min-h-9 -translate-x-1/2 items-center gap-1.5 rounded-full bg-ink px-3 text-sm font-semibold text-bg shadow-lg">
+            <x-icon name="spark" :size="14" /> Ask AI
+        </button>
     </div>
 </x-layouts.app>

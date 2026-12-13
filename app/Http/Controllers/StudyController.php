@@ -26,7 +26,8 @@ class StudyController extends Controller
 
         $note->chatMessages()->create(['role' => 'user', 'content' => $data['message']]);
 
-        $answer = AiService::for($request->user())->chat($note->contentForAi(), $history, $data['message']);
+        $context = trim(($note->generated_notes ?? '')."\n\n".($note->transcript ? "--- ORIGINAL TRANSCRIPT ---\n".$note->transcript : ''));
+        $answer = AiService::for($request->user())->chat($context, $history, $data['message']);
         $saved = $note->chatMessages()->create(['role' => 'assistant', 'content' => $answer]);
 
         return response()->json([
@@ -44,7 +45,7 @@ class StudyController extends Controller
         $this->authorizeNote($request, $note);
         $note->chatMessages()->delete();
 
-        return redirect()->route('notes.show', [$note, 'tab' => 'chat'])->with('success', 'Chat cleared.');
+        return redirect()->route('notes.show', $note)->with('success', 'Chat cleared.');
     }
 
     public function generateQuiz(Request $request, Note $note): RedirectResponse

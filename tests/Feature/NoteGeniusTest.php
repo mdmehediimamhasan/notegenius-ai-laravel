@@ -230,7 +230,7 @@ class NoteGeniusTest extends TestCase
             ->assertJsonPath('message.html', "<p>Mitochondria produce <strong>energy</strong>.</p>\n");
 
         $this->assertSame(['user', 'assistant'], $note->chatMessages()->pluck('role')->all());
-        Http::assertSent(fn ($r) => str_contains(json_encode($r->data()), 'Cells are the unit of life'));
+        Http::assertSent(fn ($r) => str_contains(json_encode($r->data()), 'Mitochondria produce energy for the cell'));
 
         $this->delete(route('notes.chat.clear', $note))->assertRedirect();
         $this->assertSame(0, $note->chatMessages()->count());

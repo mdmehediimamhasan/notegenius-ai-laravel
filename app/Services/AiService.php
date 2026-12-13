@@ -59,9 +59,12 @@ class AiService
      */
     public function chat(string $noteContent, array $history, string $message): string
     {
-        $system = "You are a helpful AI study assistant. The user has a note with the following content. "
-            ."Answer questions accurately based ONLY on this note content. Respond in the same language as the user's question.\n\n"
-            ."--- NOTE CONTENT ---\n".Str::limit($noteContent, 10000)."\n--- END NOTE ---";
+        $system = "You are a helpful AI study assistant inside a note-taking app. The user is reading the note below "
+            ."(AI-generated notes, followed by the original transcript when available). "
+            ."Answer accurately using ONLY this content. If the answer is not in the note, say so briefly. "
+            ."Keep answers concise and use Markdown lists where helpful. Respond in the same language as the user's question "
+            ."(Bangla question → Bangla answer).\n\n"
+            ."--- NOTE CONTENT ---\n".Str::limit($noteContent, 14000)."\n--- END NOTE ---";
 
         $messages = array_merge(
             [['role' => 'system', 'content' => $system]],
