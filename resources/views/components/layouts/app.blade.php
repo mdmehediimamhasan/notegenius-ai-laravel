@@ -6,6 +6,13 @@
 </head>
 <body class="h-full">
     <x-ambient />
+    <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+        <filter id="liquid-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.006 0.011" numOctaves="2" seed="7" result="noise" />
+            <feGaussianBlur in="noise" stdDeviation="2.5" result="soft" />
+            <feDisplacementMap in="SourceGraphic" in2="soft" scale="34" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+    </svg>
     @php
         $nav = [
             ['dashboard', 'Dashboard', 'dashboard'],
@@ -25,8 +32,8 @@
 
         {{-- Floating glass sidebar --}}
         <aside :class="open ? 'translate-x-0' : '-translate-x-[110%]'"
-            class="fixed inset-y-3 left-3 z-50 flex w-[260px] flex-col overflow-hidden rounded-[1.75rem] border border-line bg-solid/95 shadow-2xl transition-transform
-                lg:sticky lg:top-3 lg:h-[calc(100vh-1.5rem)] lg:translate-x-0 lg:bg-surface lg:shadow-[var(--shadow)] lg:backdrop-blur-2xl">
+            class="liquid liquid-strong vt-sidebar fixed inset-y-3 left-3 z-50 flex w-[260px] flex-col !rounded-[1.75rem] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]
+                max-lg:!bg-solid/90 lg:sticky lg:top-3 lg:h-[calc(100vh-1.5rem)] lg:translate-x-0">
             <div class="flex items-center justify-between px-5 pt-5 pb-4">
                 <x-logo />
                 <button class="grid size-10 place-items-center rounded-full text-muted hover:bg-surface-2 lg:hidden" @click="open = false" aria-label="Close menu">
@@ -82,8 +89,8 @@
 
         {{-- Main --}}
         <div class="flex min-w-0 flex-1 flex-col">
-            <header class="sticky top-0 z-30 px-3 pt-3 sm:px-5">
-                <div class="glass flex items-center gap-3 !rounded-full px-2 py-2 sm:px-3">
+            <header class="vt-topbar sticky top-0 z-30 px-3 pt-3 sm:px-5">
+                <div class="glass liquid-strong flex items-center gap-3 !rounded-full px-2 py-2 sm:px-3">
                     <button class="grid size-10 place-items-center rounded-full text-muted hover:bg-surface-2 lg:hidden" @click="open = true" aria-label="Open menu">
                         <x-icon name="menu" />
                     </button>
@@ -97,7 +104,7 @@
                         <a href="{{ route('notes.record') }}" class="hidden min-h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold text-muted hover:bg-surface-2 hover:text-ink sm:inline-flex">
                             <span class="size-2 rounded-full bg-rose-500 shadow-[0_0_10px] shadow-rose-500"></span> Record
                         </a>
-                        <button type="button" x-data @click="$store.theme.toggle()" class="grid size-10 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink" aria-label="Toggle light and dark mode">
+                        <button type="button" x-data @click="$store.theme.toggle($event)" class="grid size-10 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink" aria-label="Toggle light and dark mode">
                             <span x-show="$store.theme.dark"><x-icon name="sun" :size="19" /></span>
                             <span x-show="!$store.theme.dark" x-cloak><x-icon name="moon" :size="19" /></span>
                         </button>
@@ -108,7 +115,7 @@
                 </div>
             </header>
 
-            <main class="w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            <main class="vt-page w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
                 <x-flash />
                 {{ $slot }}
             </main>

@@ -47,6 +47,17 @@
     --glow-2: rgb(34 211 238 / 0.14);
     --glow-3: rgb(236 72 153 / 0.12);
     --shadow: 0 1px 0 0 rgb(255 255 255 / 0.05) inset, 0 20px 50px -20px rgb(0 0 0 / 0.7);
+    --glass-fill: linear-gradient(145deg, rgb(255 255 255 / 0.085), rgb(255 255 255 / 0.025) 55%, rgb(255 255 255 / 0.045));
+    --glass-blur: 26px;
+    --glass-sat: 190%;
+    --glass-bright: 1.04;
+    --glass-rim: linear-gradient(140deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.08) 28%, rgb(255 255 255 / 0) 55%, rgb(255 255 255 / 0.06) 80%, rgb(255 255 255 / 0.22));
+    --glass-glint: rgb(255 255 255 / 0.1);
+    --glass-shadow:
+        inset 0 1px 1px rgb(255 255 255 / 0.18),
+        inset 0 -10px 24px -18px rgb(255 255 255 / 0.18),
+        0 24px 60px -28px rgb(0 0 0 / 0.75),
+        0 2px 6px -2px rgb(0 0 0 / 0.35);
 }
 
 [data-theme='light'] {
@@ -68,12 +79,24 @@
     --glow-2: rgb(103 232 249 / 0.3);
     --glow-3: rgb(244 114 182 / 0.18);
     --shadow: 0 1px 0 0 rgb(255 255 255 / 0.9) inset, 0 18px 40px -22px rgb(49 46 129 / 0.28);
+    --glass-fill: linear-gradient(145deg, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.48) 60%, rgb(255 255 255 / 0.62));
+    --glass-blur: 24px;
+    --glass-sat: 180%;
+    --glass-bright: 1.06;
+    --glass-rim: linear-gradient(140deg, rgb(255 255 255 / 1), rgb(255 255 255 / 0.5) 30%, rgb(99 102 241 / 0.08) 60%, rgb(255 255 255 / 0.8));
+    --glass-glint: rgb(255 255 255 / 0.55);
+    --glass-shadow:
+        inset 0 1px 1px rgb(255 255 255 / 0.95),
+        inset 0 -12px 24px -20px rgb(99 102 241 / 0.25),
+        0 22px 50px -26px rgb(49 46 129 / 0.35),
+        0 2px 6px -2px rgb(49 46 129 / 0.12);
 }
 
 /* ---------- Base ---------- */
 @layer base {
     html {
         -webkit-font-smoothing: antialiased;
+        scroll-behavior: smooth;
     }
     body {
         @apply text-ink font-sans;
@@ -136,14 +159,49 @@
 /* ---------- Components ---------- */
 @layer components {
     /* Frosted glass panel */
+    /* ---- Liquid glass (Apple-style): frosted, saturated, with a specular rim ---- */
     .card,
-    .glass {
-        @apply border border-line;
+    .glass,
+    .liquid {
+        position: relative;
         border-radius: var(--radius-card);
-        background: var(--surface);
-        box-shadow: var(--shadow);
-        backdrop-filter: blur(18px) saturate(140%);
-        -webkit-backdrop-filter: blur(18px) saturate(140%);
+        background: var(--glass-fill);
+        box-shadow: var(--glass-shadow);
+        backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+        -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+    }
+    /* Gradient rim: bright where the light hits (top-left), fading round the edge */
+    .card::before,
+    .glass::before,
+    .liquid::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1px;
+        pointer-events: none;
+        background: var(--glass-rim);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+    }
+    /* Specular highlight that follows the pointer (position set in app.js) */
+    .card::after,
+    .glass::after,
+    .liquid::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.45s ease;
+        background: radial-gradient(420px circle at var(--mx, 50%) var(--my, -10%), var(--glass-glint), transparent 45%);
+    }
+    .card:hover::after,
+    .glass:hover::after,
+    .liquid:hover::after {
+        opacity: 1;
     }
     .card-hover {
         @apply transition duration-200 hover:-translate-y-0.5 hover:border-brand/35;
@@ -165,9 +223,11 @@
         box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 14px 34px -10px rgb(124 58 237 / 0.9);
     }
     .btn-ghost {
-        @apply border border-line text-ink hover:border-brand/35;
-        background: var(--surface);
-        backdrop-filter: blur(12px);
+        @apply text-ink;
+        background: var(--glass-fill);
+        box-shadow: var(--glass-shadow);
+        backdrop-filter: blur(18px) saturate(180%);
+        -webkit-backdrop-filter: blur(18px) saturate(180%);
     }
     .btn-ghost:hover {
         background: var(--surface-2);
@@ -215,12 +275,14 @@
 
     /* Segmented pill tabs */
     .segmented {
-        @apply inline-flex gap-1 rounded-full border border-line p-1;
-        background: var(--surface);
-        backdrop-filter: blur(14px);
+        @apply relative inline-flex gap-1 rounded-full p-1;
+        background: var(--glass-fill);
+        box-shadow: var(--glass-shadow);
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
     }
     .tab {
-        @apply min-h-10 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-muted transition hover:text-ink;
+        @apply relative z-10 min-h-10 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-muted transition-colors duration-300 hover:text-ink;
     }
     .tab.active {
         color: #fff;
@@ -230,14 +292,36 @@
     .tab.active .text-muted {
         color: rgb(255 255 255 / 0.75);
     }
-
+    /* When JS adds the sliding pill, the pill carries the colour instead */
+    .segmented.has-pill .tab.active {
+        background: transparent;
+        box-shadow: none;
+    }
+    .segmented .pill {
+        position: absolute;
+        z-index: 0;
+        top: 4px;
+        bottom: 4px;
+        left: 0;
+        border-radius: 9999px;
+        background: linear-gradient(135deg, var(--brand), var(--brand-2));
+        box-shadow:
+            inset 0 1px 1px rgb(255 255 255 / 0.45),
+            inset 0 -6px 12px -6px rgb(255 255 255 / 0.25),
+            0 8px 22px -8px rgb(124 58 237 / 0.85);
+        transition:
+            transform 0.55s cubic-bezier(0.34, 1.36, 0.5, 1),
+            width 0.55s cubic-bezier(0.34, 1.36, 0.5, 1);
+    }
     .badge {
         @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold;
     }
     .chip {
-        @apply inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-muted;
-        background: var(--surface);
-        backdrop-filter: blur(12px);
+        @apply inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold text-muted;
+        background: var(--glass-fill);
+        box-shadow: var(--glass-shadow);
+        backdrop-filter: blur(16px) saturate(180%);
+        -webkit-backdrop-filter: blur(16px) saturate(180%);
     }
     .icon-tile {
         @apply grid shrink-0 place-items-center rounded-2xl;
@@ -314,6 +398,65 @@
     100% { transform: translateX(300%); }
 }
 
+
+/* ================= Page transitions ================= */
+
+/* Smooth cross-page navigation (Chrome/Edge 126+, Safari 18.2+). Others just navigate. */
+@view-transition {
+    navigation: auto;
+}
+.vt-sidebar { view-transition-name: sidebar; }
+.vt-topbar { view-transition-name: topbar; }
+.vt-page { view-transition-name: page; }
+
+::view-transition-group(*) {
+    animation-duration: 0.5s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.35s;
+}
+::view-transition-old(page) {
+    animation: vt-out 0.28s cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(page) {
+    animation: vt-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+@keyframes vt-out {
+    to { opacity: 0; transform: translateY(-10px) scale(0.985); filter: blur(6px); }
+}
+@keyframes vt-in {
+    from { opacity: 0; transform: translateY(18px) scale(0.985); filter: blur(8px); }
+}
+/* Theme switch: circular reveal from the toggle (set up in app.js) */
+html.theme-vt::view-transition-old(root),
+html.theme-vt::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+/* Sections that glide in as you scroll (JS adds .reveal only when it can observe) */
+.reveal {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+    filter: blur(6px);
+    transition:
+        opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(var(--i, 0) * 90ms);
+}
+.reveal.in {
+    opacity: 1;
+    transform: none;
+    filter: none;
+}
+
+/* Refraction: Chromium can bend the backdrop through an SVG filter (html.refract set in app.js) */
+html.refract .liquid-strong {
+    backdrop-filter: url(#liquid-refract) blur(14px) saturate(190%) brightness(1.05);
+}
 
 /* ================= Motion ================= */
 

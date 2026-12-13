@@ -1,5 +1,7 @@
 import Alpine from 'alpinejs';
 
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 const csrf = () => document.querySelector('meta[name="csrf-token"]').content;
 
 const fmtTime = (s) => {
@@ -61,11 +63,27 @@ document.addEventListener('alpine:init', () => {
 
     Alpine.store('theme', {
         dark: document.documentElement.dataset.theme !== 'light',
-        toggle() {
-            this.dark = !this.dark;
-            const t = this.dark ? 'dark' : 'light';
-            document.documentElement.dataset.theme = t;
-            localStorage.setItem('notegenius-theme', t);
+        toggle(e) {
+            const apply = () => {
+                this.dark = !this.dark;
+                const t = this.dark ? 'dark' : 'light';
+                document.documentElement.dataset.theme = t;
+                localStorage.setItem('notegenius-theme', t);
+            };
+            if (!document.startViewTransition || reduceMotion()) return apply();
+            // Circular reveal that grows from the toggle button.
+            const x = e?.clientX ?? innerWidth - 40;
+            const y = e?.clientY ?? 40;
+            const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+            document.documentElement.classList.add('theme-vt');
+            const vt = document.startViewTransition(apply);
+            vt.ready.then(() => {
+                document.documentElement.animate(
+                    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+                    { duration: 650, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' },
+                );
+            });
+            vt.finished.finally(() => document.documentElement.classList.remove('theme-vt'));
         },
     });
 
@@ -459,3 +477,75 @@ document.addEventListener('alpine:init', () => {
 
 window.Alpine = Alpine;
 Alpine.start();
+
+/* ================= Liquid glass & motion helpers ================= */
+
+// Chromium can refract the backdrop through the SVG filter; other engines keep the plain frosted blur.
+if (navigator.userAgentData?.brands?.some((b) => /Chromium/.test(b.brand))) {
+    document.documentElement.classList.add('refract');
+}
+
+// Specular highlight follows the pointer across glass surfaces.
+if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let raf = 0;
+    document.addEventListener('pointermove', (e) => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+            raf = 0;
+            const el = e.target.closest?.('.card, .glass, .liquid');
+            if (!el) return;
+            const r = el.getBoundingClientRect();
+            el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+            el.style.setProperty('--my', `${e.clientY - r.top}px`);
+        });
+    }, { passive: true });
+}
+
+// Sliding liquid pill under the active tab of every segmented control.
+function initPills(root = document) {
+    root.querySelectorAll('.segmented').forEach((seg) => {
+        if (seg.querySelector(':scope > .pill')) return;
+        const pill = document.createElement('span');
+        pill.className = 'pill';
+        pill.setAttribute('aria-hidden', 'true');
+        seg.prepend(pill);
+        seg.classList.add('has-pill');
+        const place = (animate = true) => {
+            const active = seg.querySelector('.tab.active');
+            if (!active) return (pill.style.opacity = '0');
+            if (!animate) pill.style.transition = 'none';
+            pill.style.opacity = '1';
+            pill.style.width = `${active.offsetWidth}px`;
+            pill.style.transform = `translateX(${active.offsetLeft}px)`;
+            if (!animate) requestAnimationFrame(() => (pill.style.transition = ''));
+        };
+        place(false);
+        new MutationObserver(() => place()).observe(seg, { subtree: true, attributes: true, attributeFilter: ['class'] });
+        new ResizeObserver(() => place(false)).observe(seg);
+        document.fonts?.ready.then(() => place(false));
+    });
+}
+
+// Elements marked data-reveal glide in when scrolled into view.
+function initReveal() {
+    const els = document.querySelectorAll('[data-reveal]');
+    if (!els.length || reduceMotion() || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+            if (en.isIntersecting) {
+                en.target.classList.add('in');
+                io.unobserve(en.target);
+            }
+        });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+    els.forEach((el) => {
+        el.classList.add('reveal');
+        io.observe(el);
+    });
+}
+
+const boot = () => {
+    initPills();
+    initReveal();
+};
+document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();

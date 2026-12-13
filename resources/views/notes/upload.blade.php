@@ -53,7 +53,7 @@
             @endif
 
             {{-- File drop zone --}}
-            <div x-show="mode === 'file'">
+            <div x-show="mode === 'file'" x-transition:enter="transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" x-transition:enter-start="opacity-0 translate-y-3 blur-sm" x-transition:enter-end="opacity-100 translate-y-0 blur-0">
                 <label for="audio" @dragover.prevent="drag = true" @dragleave.prevent="drag = false" @drop.prevent="drop($event)"
                     class="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-14 text-center transition"
                     :class="drag ? 'border-brand bg-brand-soft' : (file ? 'border-emerald-500/50 bg-emerald-500/5' : 'border-line bg-surface hover:border-brand/50')">
@@ -79,7 +79,7 @@
             </div>
 
             {{-- Paste text --}}
-            <div x-show="mode === 'text'" x-cloak>
+            <div x-show="mode === 'text'" x-cloak x-transition:enter="transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" x-transition:enter-start="opacity-0 translate-y-3 blur-sm" x-transition:enter-end="opacity-100 translate-y-0 blur-0">
                 <label for="transcript" class="label">Transcript or text</label>
                 <textarea id="transcript" name="transcript" rows="12" class="field font-mono text-sm leading-relaxed"
                     placeholder="Paste a lecture transcript, meeting minutes, or any long text (English or বাংলা)…">{{ old('transcript') }}</textarea>

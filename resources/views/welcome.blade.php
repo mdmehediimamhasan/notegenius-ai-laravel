@@ -76,14 +76,14 @@
     {{-- How it works --}}
     <section id="how" class="relative overflow-hidden bg-animated text-white">
         <div class="mx-auto max-w-[1240px] px-4 py-16 sm:px-6">
-            <h2 class="font-display text-3xl font-bold tracking-tight sm:text-4xl">From audio to answers in three steps</h2>
+            <h2 data-reveal class="font-display text-3xl font-bold tracking-tight sm:text-4xl">From audio to answers in three steps</h2>
             <div class="mt-10 grid gap-8 md:grid-cols-3">
                 @foreach ([
                     ['upload', 'Upload or record', 'Drop a file, record from your mic, or paste a transcript you already have.'],
                     ['text', 'Transcribe', 'Whisper large-v3 turns speech into text, with Bangla and English detected automatically.'],
                     ['spark', 'Study', 'Get structured notes, then chat with them, take a quiz, or flip through flashcards.'],
                 ] as $i => [$icon, $title, $body])
-                    <div>
+                    <div data-reveal style="--i: {{ $i }}">
                         <span class="grid size-12 place-items-center rounded-2xl bg-white/15"><x-icon :name="$icon" :size="22" /></span>
                         <h3 class="mt-4 text-xl font-bold">{{ $title }}</h3>
                         <p class="mt-2 text-white/80">{{ $body }}</p>
@@ -95,7 +95,7 @@
 
     {{-- Features --}}
     <section id="features" class="mx-auto max-w-[1240px] px-4 py-16 sm:px-6">
-        <h2 class="font-display text-3xl font-bold tracking-tight sm:text-4xl">Everything a study session needs</h2>
+        <h2 data-reveal class="font-display text-3xl font-bold tracking-tight sm:text-4xl">Everything a study session needs</h2>
         <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ([
                 ['notes', 'Structured notes', 'Overview, key takeaways, detailed sections, action items and open questions, in clean Markdown.'],
@@ -105,14 +105,14 @@
                 ['mic', 'Live recording', 'Record in the browser with live captions as a backup transcript.'],
                 ['download', 'Export anywhere', 'Download Markdown or save a clean PDF straight from the note.'],
             ] as [$icon, $title, $body])
-                <div class="rise card card-hover p-6" style="--i: {{ $loop->index }}">
+                <div data-reveal class="card card-hover p-6" style="--i: {{ $loop->index % 3 }}">
                     <span class="icon-tile size-12 bg-brand-gradient text-white shadow-lg shadow-violet-500/30"><x-icon :name="$icon" :size="20" /></span>
                     <h3 class="mt-4 text-lg font-bold">{{ $title }}</h3>
                     <p class="mt-1.5 text-muted">{{ $body }}</p>
                 </div>
             @endforeach
         </div>
-        <div class="glass mt-12 flex flex-wrap items-center justify-between gap-4 p-8 sm:p-10">
+        <div data-reveal class="glass mt-12 flex flex-wrap items-center justify-between gap-4 p-8 sm:p-10">
             <p class="font-display text-2xl font-bold">Your next lecture could already be notes.</p>
             <a href="{{ route('register') }}" class="btn-primary px-6 text-base">Create a free account</a>
         </div>

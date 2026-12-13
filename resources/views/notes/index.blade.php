@@ -50,11 +50,11 @@
             @foreach ($notes as $note)
                 <article class="rise card card-hover group relative flex flex-col overflow-hidden p-5" style="--i: {{ $loop->index }}">
                     <div class="flex items-start justify-between gap-3">
-                        <x-source-icon :type="$note->source_type" />
+                        <x-source-icon :type="$note->source_type" style="view-transition-name: note-icon-{{ $note->id }}" />
                         <x-status-badge :note="$note" />
                     </div>
                     <h2 class="mt-4 line-clamp-2 font-display text-lg leading-snug font-bold">
-                        <a href="{{ route('notes.show', $note) }}" class="after:absolute after:inset-0">{{ $note->title }}</a>
+                        <a href="{{ route('notes.show', $note) }}" class="after:absolute after:inset-0" style="view-transition-name: note-title-{{ $note->id }}">{{ $note->title }}</a>
                     </h2>
                     <p class="mt-2 line-clamp-3 text-sm text-muted">{{ $note->excerpt(180) ?: 'No content yet.' }}</p>
                     <div class="mt-auto flex items-center gap-3 pt-4 text-xs text-muted">
