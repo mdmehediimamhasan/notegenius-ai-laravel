@@ -9,7 +9,4 @@
 </script>
 <link rel="preconnect" href="https://fonts.bunny.net">
 <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700,800|noto-sans-bengali:400,600,700&display=swap" rel="stylesheet">
-<script type="speculationrules">
-{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/notes/*/download"}},{"not":{"selector_matches":"[data-no-prefetch]"}}]},"eagerness":"moderate"}]}
-</script>
 @vite(['resources/css/app.css', 'resources/js/app.js'])

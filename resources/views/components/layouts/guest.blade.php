@@ -31,7 +31,7 @@
 
         {{-- Form --}}
         <main class="flex items-center justify-center px-4 py-12 sm:px-8">
-            <div class="rise glass vt-page w-full max-w-md p-7 sm:p-9">
+            <div class="rise glass w-full max-w-md p-7 sm:p-9">
                 <x-logo class="mb-10 lg:hidden" />
                 <h1 class="font-display text-3xl font-bold tracking-tight">{{ $heading }}</h1>
                 @if ($subheading)

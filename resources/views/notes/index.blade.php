@@ -50,7 +50,7 @@
             @foreach ($notes as $note)
                 <article class="rise card card-hover group relative flex flex-col overflow-hidden p-5" style="--i: {{ $loop->index }}">
                     <div class="flex items-start justify-between gap-3">
-                        <x-source-icon :type="$note->source_type" data-vt="note-icon-{{ $note->id }}" />
+                        <x-source-icon :type="$note->source_type" />
                         <x-status-badge :note="$note" />
                     </div>
                     <h2 class="mt-4 line-clamp-2 font-display text-lg leading-snug font-bold">

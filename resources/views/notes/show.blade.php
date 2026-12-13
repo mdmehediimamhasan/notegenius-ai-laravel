@@ -25,7 +25,7 @@
 
         {{-- Header --}}
         <div class="mt-4 flex flex-wrap items-start gap-4">
-            <x-source-icon :type="$note->source_type" class="!size-12" style="view-transition-name: note-icon-{{ $note->id }}" />
+            <x-source-icon :type="$note->source_type" class="!size-12" />
             <div class="min-w-0 flex-1">
                 <div x-show="!editingTitle" class="flex items-start gap-2">
                     <h1 class="font-display text-2xl leading-tight font-bold tracking-tight sm:text-3xl">{{ $note->title }}</h1>
@@ -56,7 +56,7 @@
                         <span x-text="busy ? 'Working…' : '{{ $note->status === 'error' ? 'Retry' : 'Regenerate' }}'"></span>
                     </button>
                 </form>
-                <a href="{{ route('notes.download', $note) }}" data-no-prefetch class="btn-ghost" title="Download Markdown"><x-icon name="download" :size="17" /> .md</a>
+                <a href="{{ route('notes.download', $note) }}" class="btn-ghost" title="Download Markdown"><x-icon name="download" :size="17" /> .md</a>
                 <button onclick="window.print()" class="btn-ghost" title="Print or save as PDF"><x-icon name="printer" :size="17" /> PDF</button>
                 <form method="POST" action="{{ route('notes.destroy', $note) }}" onsubmit="return confirm('Delete this note, its chat and quizzes? This cannot be undone.')">
                     @csrf @method('DELETE')
@@ -113,7 +113,7 @@
         </div>
 
         {{-- Notes --}}
-        <section x-show="tab === 'notes'" x-transition:enter="transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" x-transition:enter-start="opacity-0 translate-y-3 blur-sm" x-transition:enter-end="opacity-100 translate-y-0 blur-0" class="rise card mt-4 p-6 sm:p-10" style="--i: 1">
+        <section x-show="tab === 'notes'" class="rise card mt-4 p-6 sm:p-10" style="--i: 1">
             @if ($note->generated_notes)
                 <div class="no-print mb-4 flex justify-end">
                     <button x-data="copier(@js($note->generated_notes))" @click="copy()" class="btn-ghost !min-h-9 text-xs">
@@ -127,7 +127,7 @@
         </section>
 
         {{-- Transcript --}}
-        <section x-show="tab === 'transcript'" x-transition:enter="transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" x-transition:enter-start="opacity-0 translate-y-3 blur-sm" x-transition:enter-end="opacity-100 translate-y-0 blur-0" x-cloak class="card mt-4 p-6 sm:p-8" x-data="{ edit: false }">
+        <section x-show="tab === 'transcript'" x-cloak class="card mt-4 p-6 sm:p-8" x-data="{ edit: false }">
             <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <p class="text-sm text-muted">
                     {{ $note->transcribed_by ? 'Transcribed by '.$note->transcribed_by : 'Transcript' }}
@@ -153,7 +153,7 @@
         </section>
 
         {{-- Quiz --}}
-        <section x-show="tab === 'quiz'" x-transition:enter="transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" x-transition:enter-start="opacity-0 translate-y-3 blur-sm" x-transition:enter-end="opacity-100 translate-y-0 blur-0" x-cloak class="mt-4 space-y-4">
+        <section x-show="tab === 'quiz'" x-cloak class="mt-4 space-y-4">
             <div class="card flex flex-wrap items-center justify-between gap-3 p-5">
                 <div>
                     <h2 class="font-display text-lg font-bold">Test yourself</h2>
@@ -217,7 +217,7 @@
         </section>
 
         {{-- Flashcards --}}
-        <section x-show="tab === 'flashcards'" x-transition:enter="transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]" x-transition:enter-start="opacity-0 translate-y-3 blur-sm" x-transition:enter-end="opacity-100 translate-y-0 blur-0" x-cloak class="mt-4 space-y-4">
+        <section x-show="tab === 'flashcards'" x-cloak class="mt-4 space-y-4">
             <div class="card flex flex-wrap items-center justify-between gap-3 p-5">
                 <div>
                     <h2 class="font-display text-lg font-bold">Flashcards</h2>
