@@ -68,15 +68,21 @@ class Note extends Model
         }
 
         return $query->where(function (Builder $q) use ($term) {
-            $q->where('title', 'like', "%{$term}%")
-                ->orWhere('transcript', 'like', "%{$term}%")
-                ->orWhere('generated_notes', 'like', "%{$term}%");
+            // whereLike is case-insensitive on every driver (ILIKE on PostgreSQL)
+            $q->whereLike('title', "%{$term}%")
+                ->orWhereLike('transcript', "%{$term}%")
+                ->orWhereLike('generated_notes', "%{$term}%");
         });
     }
 
     public function audioUrl(): ?string
     {
-        return $this->audio_path ? Storage::disk('public')->url($this->audio_path) : null;
+        // On hosts with a temporary disk the file can be gone after a restart; hide the player then.
+        if (! $this->audio_path || ! Storage::disk('public')->exists($this->audio_path)) {
+            return null;
+        }
+
+        return Storage::disk('public')->url($this->audio_path);
     }
 
     /** Text the AI should work from: generated notes if present, otherwise the raw transcript. */
