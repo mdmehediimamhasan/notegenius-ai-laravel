@@ -8,7 +8,7 @@
             <ol class="relative ml-5 border-l border-line">
                 @foreach ($notes as $note)
                     <li class="relative pb-2 pl-6">
-                        <span class="absolute top-6 -left-[5px] size-2.5 rounded-full {{ $note->status === 'completed' ? 'bg-brand' : ($note->status === 'error' ? 'bg-red-500' : 'bg-muted') }}"></span>
+                        <span class="absolute top-6 -left-[5px] size-2.5 rounded-full {{ $note->status === 'completed' ? 'bg-brand-gradient' : ($note->status === 'error' ? 'bg-red-500' : 'bg-muted') }}"></span>
                         <div class="card">
                             <div class="flex items-center gap-3 p-1">
                                 <div class="flex-1"><x-note-row :note="$note" /></div>

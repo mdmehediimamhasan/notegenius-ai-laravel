@@ -48,7 +48,7 @@
     @else
         <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             @foreach ($notes as $note)
-                <article class="card group relative flex flex-col p-5 transition hover:border-brand/40">
+                <article class="card card-hover group relative flex flex-col overflow-hidden p-5">
                     <div class="flex items-start justify-between gap-3">
                         <x-source-icon :type="$note->source_type" />
                         <x-status-badge :note="$note" />

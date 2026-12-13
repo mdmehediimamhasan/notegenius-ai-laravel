@@ -8,10 +8,11 @@
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 @theme {
-    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Noto Sans Bengali';
-    --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif;
 
     --color-bg: var(--bg);
+    --color-solid: var(--solid);
     --color-surface: var(--surface);
     --color-surface-2: var(--surface-2);
     --color-line: var(--line);
@@ -21,44 +22,89 @@
     --color-brand-ink: var(--brand-ink);
     --color-brand-soft: var(--brand-soft);
     --color-accent: var(--accent);
+
+    --radius-card: 1.5rem;
 }
 
+/* ---------- Tokens ---------- */
 :root,
 [data-theme='dark'] {
     color-scheme: dark;
-    --bg: #09090b;
-    --surface: #111216;
-    --surface-2: #181a22;
+    --bg: #07070b;
+    --solid: #101017;
+    --surface: rgb(255 255 255 / 0.035);
+    --surface-2: rgb(255 255 255 / 0.065);
     --line: rgb(255 255 255 / 0.08);
-    --ink: #f4f4f6;
-    --muted: #a1a1aa;
+    --line-hi: rgb(255 255 255 / 0.14);
+    --ink: #f5f5f7;
+    --muted: #a3a3b2;
     --brand: #8b5cf6;
+    --brand-2: #6366f1;
     --brand-ink: #c4b5fd;
-    --brand-soft: rgb(139 92 246 / 0.14);
-    --accent: #38bdf8;
+    --brand-soft: rgb(139 92 246 / 0.15);
+    --accent: #22d3ee;
+    --glow-1: rgb(124 58 237 / 0.28);
+    --glow-2: rgb(34 211 238 / 0.14);
+    --glow-3: rgb(236 72 153 / 0.12);
+    --shadow: 0 1px 0 0 rgb(255 255 255 / 0.05) inset, 0 20px 50px -20px rgb(0 0 0 / 0.7);
 }
 
 [data-theme='light'] {
     color-scheme: light;
-    --bg: #f7f7fb;
-    --surface: #ffffff;
-    --surface-2: #f1effd;
-    --line: rgb(17 24 39 / 0.09);
-    --ink: #111827;
-    --muted: #5b6170;
-    --brand: #6d5ef9;
-    --brand-ink: #4c3fd6;
-    --brand-soft: rgb(109 94 249 / 0.1);
+    --bg: #f4f3fb;
+    --solid: #ffffff;
+    --surface: rgb(255 255 255 / 0.72);
+    --surface-2: rgb(99 102 241 / 0.06);
+    --line: rgb(30 27 75 / 0.08);
+    --line-hi: rgb(255 255 255 / 0.9);
+    --ink: #13111f;
+    --muted: #5d5b72;
+    --brand: #7c3aed;
+    --brand-2: #4f46e5;
+    --brand-ink: #6d28d9;
+    --brand-soft: rgb(124 58 237 / 0.1);
     --accent: #0891b2;
+    --glow-1: rgb(167 139 250 / 0.35);
+    --glow-2: rgb(103 232 249 / 0.3);
+    --glow-3: rgb(244 114 182 / 0.18);
+    --shadow: 0 1px 0 0 rgb(255 255 255 / 0.9) inset, 0 18px 40px -22px rgb(49 46 129 / 0.28);
 }
 
+/* ---------- Base ---------- */
 @layer base {
     html {
         -webkit-font-smoothing: antialiased;
     }
     body {
-        @apply bg-bg text-ink font-sans;
+        @apply text-ink font-sans;
+        background: var(--bg);
         overflow-x: clip;
+        position: relative;
+        isolation: isolate;
+    }
+    /* Soft aurora behind everything (static: no animated blur). */
+    body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background:
+            radial-gradient(60rem 36rem at 12% -8%, var(--glow-1), transparent 60%),
+            radial-gradient(44rem 30rem at 92% 4%, var(--glow-2), transparent 60%),
+            radial-gradient(50rem 34rem at 70% 110%, var(--glow-3), transparent 60%);
+    }
+    /* Fine grain so the glass has something to sit on */
+    body::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        opacity: 0.35;
+        background-image: radial-gradient(rgb(127 127 160 / 0.14) 1px, transparent 1px);
+        background-size: 22px 22px;
+        mask-image: linear-gradient(to bottom, black, transparent 70%);
     }
     * {
         min-width: 0;
@@ -75,70 +121,166 @@
     textarea {
         font-size: 16px;
     }
+    h1,
+    h2,
+    h3 {
+        letter-spacing: -0.02em;
+    }
+    ::selection {
+        background: rgb(139 92 246 / 0.35);
+    }
 }
 
+/* ---------- Components ---------- */
 @layer components {
-    .card {
-        @apply rounded-2xl border border-line bg-surface;
+    /* Frosted glass panel */
+    .card,
+    .glass {
+        @apply border border-line;
+        border-radius: var(--radius-card);
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(18px) saturate(140%);
+        -webkit-backdrop-filter: blur(18px) saturate(140%);
     }
+    .card-hover {
+        @apply transition duration-200 hover:-translate-y-0.5 hover:border-brand/35;
+    }
+
     .btn,
     .btn-primary,
     .btn-ghost,
     .btn-danger {
-        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold transition duration-200
             disabled:cursor-not-allowed disabled:opacity-50;
     }
     .btn-primary {
-        @apply bg-brand text-white hover:brightness-110;
+        @apply text-white hover:-translate-y-px;
+        background: linear-gradient(135deg, var(--brand), var(--brand-2));
+        box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 10px 28px -10px rgb(124 58 237 / 0.75);
+    }
+    .btn-primary:hover {
+        box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 14px 34px -10px rgb(124 58 237 / 0.9);
     }
     .btn-ghost {
-        @apply border border-line bg-surface text-ink hover:bg-surface-2;
+        @apply border border-line text-ink hover:border-brand/35;
+        background: var(--surface);
+        backdrop-filter: blur(12px);
+    }
+    .btn-ghost:hover {
+        background: var(--surface-2);
     }
     .btn-danger {
-        @apply border border-red-500/30 text-red-500 hover:bg-red-500/10;
+        @apply border border-red-500/25 text-red-500 hover:bg-red-500/10;
     }
     .field {
-        @apply block w-full rounded-xl border border-line bg-surface-2 px-3.5 py-2.5 text-ink
-            placeholder:text-muted/70 focus:border-brand focus:outline-none;
+        @apply block w-full rounded-2xl border border-line px-4 py-2.5 text-ink transition placeholder:text-muted/70
+            focus:border-brand/60 focus:outline-none;
+        background: var(--surface-2);
+    }
+    .field:focus {
+        box-shadow: 0 0 0 4px var(--brand-soft);
     }
     .label {
-        @apply mb-1.5 block text-sm font-medium text-ink;
+        @apply mb-1.5 block text-sm font-semibold text-ink;
     }
+
     .nav-link {
-        @apply flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-muted transition hover:bg-surface-2 hover:text-ink;
+        @apply relative flex min-h-11 items-center gap-3 rounded-2xl px-3.5 text-sm font-medium text-muted transition hover:text-ink;
+    }
+    .nav-link:hover {
+        background: var(--surface-2);
     }
     .nav-link.active {
-        background: var(--brand-soft);
+        color: var(--ink);
+        background: linear-gradient(90deg, var(--brand-soft), transparent);
+        box-shadow: inset 0 0 0 1px rgb(139 92 246 / 0.22);
+    }
+    .nav-link.active::before {
+        content: '';
+        position: absolute;
+        left: -0.75rem;
+        top: 25%;
+        bottom: 25%;
+        width: 3px;
+        border-radius: 99px;
+        background: var(--brand);
+        box-shadow: 0 0 12px var(--brand);
+    }
+    .nav-link.active svg {
         color: var(--brand-ink);
     }
+
+    /* Segmented pill tabs */
+    .segmented {
+        @apply inline-flex gap-1 rounded-full border border-line p-1;
+        background: var(--surface);
+        backdrop-filter: blur(14px);
+    }
     .tab {
-        @apply min-h-10 whitespace-nowrap rounded-lg px-3.5 text-sm font-semibold text-muted transition hover:text-ink;
+        @apply min-h-10 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-muted transition hover:text-ink;
     }
     .tab.active {
-        background: var(--surface);
-        color: var(--ink);
-        box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+        color: #fff;
+        background: linear-gradient(135deg, var(--brand), var(--brand-2));
+        box-shadow: 0 6px 18px -8px rgb(124 58 237 / 0.8);
     }
+    .tab.active .text-muted {
+        color: rgb(255 255 255 / 0.75);
+    }
+
     .badge {
-        @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium;
+        @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold;
+    }
+    .chip {
+        @apply inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-muted;
+        background: var(--surface);
+        backdrop-filter: blur(12px);
+    }
+    .icon-tile {
+        @apply grid shrink-0 place-items-center rounded-2xl;
+    }
+    .eyebrow {
+        @apply text-sm font-semibold text-brand-ink;
     }
 
     /* Rendered Markdown from the AI */
     .note-prose {
-        @apply prose max-w-none dark:prose-invert prose-headings:font-display prose-headings:tracking-tight
-            prose-h1:text-3xl prose-h2:mt-8 prose-h2:border-b prose-h2:border-line prose-h2:pb-2 prose-h2:text-xl
-            prose-a:text-brand prose-li:my-0.5 prose-pre:overflow-x-auto;
+        @apply prose max-w-none dark:prose-invert prose-headings:font-display prose-headings:font-bold
+            prose-h1:text-3xl prose-h2:mt-9 prose-h2:text-xl prose-h3:text-lg
+            prose-a:text-brand prose-li:my-1 prose-pre:overflow-x-auto prose-p:leading-relaxed;
         --tw-prose-body: var(--ink);
         --tw-prose-headings: var(--ink);
         --tw-prose-bold: var(--ink);
         --tw-prose-bullets: var(--brand);
         --tw-prose-counters: var(--brand);
+        --tw-prose-hr: var(--line);
     }
+    /* Section headings in notes get a small gradient marker */
+    .note-prose h2 {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+    .note-prose h2::before {
+        content: '';
+        width: 0.55rem;
+        height: 0.55rem;
+        flex: none;
+        border-radius: 99px;
+        background: linear-gradient(135deg, var(--brand), var(--accent));
+        box-shadow: 0 0 10px rgb(139 92 246 / 0.6);
+    }
+}
+
+@utility bg-brand-gradient {
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
 }
 
 /* Waveform bars used on the record and note pages */
 .wave span {
-    @apply w-1 rounded-full bg-brand/70;
+    @apply w-1 rounded-full;
+    background: linear-gradient(to top, var(--brand), var(--accent));
     transition: height 0.08s linear;
 }
 
@@ -160,6 +302,15 @@
     body {
         background: #fff;
         color: #000;
+    }
+    body::before,
+    body::after {
+        display: none;
+    }
+    .card {
+        box-shadow: none;
+        border: 0;
+        backdrop-filter: none;
     }
 }
 

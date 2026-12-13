@@ -9,67 +9,69 @@
 
     <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
-            <p class="text-sm text-muted">{{ now()->format('l, j F') }}</p>
-            <h1 class="mt-1 font-display text-3xl font-bold tracking-tight sm:text-4xl">{{ $greeting }}, {{ $firstName }}</h1>
-        </div>
-        <div class="flex gap-2">
-            <a href="{{ route('notes.record') }}" class="btn-ghost"><x-icon name="mic" :size="18" /> Record</a>
-            <a href="{{ route('notes.create') }}" class="btn-primary"><x-icon name="upload" :size="18" /> Upload audio</a>
+            <span class="chip"><span class="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px] shadow-emerald-400"></span>{{ now()->format('l, j F') }}</span>
+            <h1 class="mt-3 font-display text-3xl font-extrabold sm:text-[2.6rem] sm:leading-[1.05]">{{ $greeting }}, {{ $firstName }}</h1>
+            <p class="mt-1.5 text-muted">Here is what’s happening in your study space.</p>
         </div>
     </div>
 
-    {{-- Quick start: the main thing people come here to do --}}
-    <section class="mt-8 grid gap-4 md:grid-cols-3">
-        <a href="{{ route('notes.create') }}" class="group relative overflow-hidden rounded-2xl bg-brand p-6 text-white md:col-span-2">
-            <div class="relative z-10 max-w-sm">
-                <h2 class="font-display text-2xl font-bold leading-tight">Turn a recording into study notes</h2>
-                <p class="mt-2 text-white/80">Drop an MP3, M4A, WAV or video file. Transcript, notes, quiz and flashcards in about a minute.</p>
-                <span class="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold text-violet-700 transition group-hover:gap-3">
-                    Start a new note <x-icon name="arrow-right" :size="16" />
-                </span>
-            </div>
-            <div class="absolute inset-y-0 right-0 hidden w-1/2 items-center justify-end gap-1.5 pr-8 sm:flex" aria-hidden="true">
-                @foreach ([35, 60, 45, 85, 65, 100, 72, 50, 88, 58, 38, 70, 52, 92, 64, 42] as $h)
-                    <span class="w-2 rounded-full bg-white/30" style="height: {{ $h * 0.7 }}%"></span>
-                @endforeach
+    {{-- Bento grid --}}
+    <div class="mt-8 grid auto-rows-[minmax(9.5rem,auto)] grid-cols-2 gap-4 lg:grid-cols-12">
+
+        {{-- Hero tile --}}
+        <a href="{{ route('notes.create') }}" class="group relative col-span-2 overflow-hidden rounded-[1.75rem] bg-brand-gradient p-7 text-white shadow-[0_30px_60px_-30px_rgb(124_58_237/0.9)] lg:col-span-8 lg:row-span-2 lg:p-9">
+            <div class="absolute -top-24 -right-16 size-80 rounded-full bg-white/10" aria-hidden="true"></div>
+            <div class="absolute -right-10 -bottom-32 size-72 rounded-full bg-cyan-300/20" aria-hidden="true"></div>
+            <div class="relative flex h-full flex-col">
+                <span class="inline-flex w-fit items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur"><x-icon name="spark" :size="14" /> AI note studio</span>
+                <h2 class="mt-5 max-w-md font-display text-3xl leading-[1.08] font-extrabold sm:text-4xl">Turn any recording into study notes</h2>
+                <p class="mt-3 max-w-sm text-white/80">Drop an MP3, M4A, WAV or video. Transcript, notes, quiz and flashcards in about a minute.</p>
+                <div class="mt-auto flex flex-wrap items-end justify-between gap-6 pt-8">
+                    <span class="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-violet-700 shadow-lg transition group-hover:gap-3">
+                        Start a new note <x-icon name="arrow-right" :size="16" />
+                    </span>
+                    <div class="flex h-20 items-center gap-1.5" aria-hidden="true">
+                        @foreach ([30, 55, 40, 80, 62, 100, 72, 48, 88, 58, 36, 70, 52, 92, 64, 40, 75, 45] as $h)
+                            <span class="w-1.5 rounded-full bg-white/50" style="height: {{ $h }}%"></span>
+                        @endforeach
+                    </div>
+                </div>
             </div>
         </a>
-        <a href="{{ route('notes.create') }}?mode=text" class="card group flex flex-col p-6 transition hover:border-brand/40">
-            <span class="grid size-10 place-items-center rounded-xl bg-emerald-500/15 text-emerald-500"><x-icon name="text" :size="18" /></span>
-            <h2 class="mt-4 font-display text-lg font-bold">Paste a transcript</h2>
-            <p class="mt-1 text-sm text-muted">Already have text from Zoom, YouTube or a document? Skip transcription.</p>
-            <span class="mt-auto pt-4 text-sm font-semibold text-brand-ink group-hover:underline">Paste text</span>
-        </a>
-    </section>
 
-    {{-- Key figures --}}
-    <section class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4" aria-label="Your numbers">
-        @foreach ([
-            ['Total notes', $stats['total']['count'], $stats['total']['growth']],
-            ['Uploaded audio', $stats['audio']['count'], $stats['audio']['growth']],
-            ['Live recordings', $stats['recording']['count'], $stats['recording']['growth']],
-            ['Quizzes taken', $stats['quizzes'], $stats['minutes'].' min of audio processed'],
-        ] as [$label, $value, $sub])
-            <div class="card p-5">
-                <p class="text-sm text-muted">{{ $label }}</p>
-                <p class="mt-2 font-display text-3xl font-bold tabular-nums">{{ number_format($value) }}</p>
-                <p class="mt-1 text-xs text-muted">{{ $sub }}</p>
+        {{-- Total notes --}}
+        <div class="card col-span-2 flex flex-col p-6 lg:col-span-4">
+            <div class="flex items-center justify-between">
+                <p class="text-sm font-semibold text-muted">Total notes</p>
+                <span class="icon-tile size-9 bg-brand-soft text-brand-ink"><x-icon name="notes" :size="17" /></span>
             </div>
-        @endforeach
-    </section>
+            <p class="mt-3 font-display text-5xl font-extrabold tabular-nums">{{ number_format($stats['total']['count']) }}</p>
+            <p class="mt-auto pt-2 text-sm"><span class="font-semibold text-emerald-400">{{ $stats['total']['growth'] }}</span></p>
+        </div>
 
-    <section class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        {{-- Quick actions --}}
+        <a href="{{ route('notes.record') }}" class="card card-hover group col-span-1 flex flex-col p-5 lg:col-span-2">
+            <span class="icon-tile size-11 bg-rose-500/15 text-rose-400 transition group-hover:scale-110"><x-icon name="mic" :size="20" /></span>
+            <p class="mt-auto pt-4 font-bold">Record</p>
+            <p class="text-xs text-muted">Live from your mic</p>
+        </a>
+        <a href="{{ route('notes.create') }}?mode=text" class="card card-hover group col-span-1 flex flex-col p-5 lg:col-span-2">
+            <span class="icon-tile size-11 bg-emerald-500/15 text-emerald-400 transition group-hover:scale-110"><x-icon name="text" :size="20" /></span>
+            <p class="mt-auto pt-4 font-bold">Paste text</p>
+            <p class="text-xs text-muted">Skip transcription</p>
+        </a>
+
         {{-- Recent notes --}}
-        <div class="card p-3 sm:p-4">
-            <div class="flex items-center justify-between px-2 pb-2">
+        <div class="card col-span-2 p-3 sm:p-4 lg:col-span-7 lg:row-span-2">
+            <div class="flex items-center justify-between px-2 pt-1 pb-2">
                 <h2 class="font-display text-lg font-bold">Recent notes</h2>
-                <a href="{{ route('notes.index') }}" class="text-sm font-semibold text-brand-ink hover:underline">View all</a>
+                <a href="{{ route('notes.index') }}" class="chip hover:text-ink">View all <x-icon name="arrow-right" :size="13" /></a>
             </div>
             @forelse ($recentNotes as $note)
                 <x-note-row :note="$note" />
             @empty
                 <div class="px-4 py-12 text-center">
-                    <span class="mx-auto grid size-14 place-items-center rounded-2xl bg-brand-soft text-brand-ink"><x-icon name="notes" :size="26" /></span>
+                    <span class="icon-tile mx-auto size-14 bg-brand-soft text-brand-ink"><x-icon name="notes" :size="26" /></span>
                     <p class="mt-4 font-semibold">No notes yet</p>
                     <p class="mt-1 text-sm text-muted">Upload a lecture or record a meeting to create your first one.</p>
                     <a href="{{ route('notes.create') }}" class="btn-primary mt-5">Create a note</a>
@@ -78,28 +80,48 @@
         </div>
 
         {{-- Activity: one series, notes per day --}}
-        <div class="card p-5">
-            <h2 class="font-display text-lg font-bold">
-                {{ $weekTotal }} {{ Str::plural('note', $weekTotal) }} in the last 7 days
-            </h2>
-            <p class="text-sm text-muted">Notes created per day</p>
-            <div class="mt-6 flex h-44 items-end gap-2 border-b border-line" role="img"
+        <div class="card col-span-2 p-6 lg:col-span-5">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 class="font-display text-lg font-bold">{{ $weekTotal }} {{ Str::plural('note', $weekTotal) }} this week</h2>
+                    <p class="text-sm text-muted">Notes created per day</p>
+                </div>
+                <span class="chip">7 days</span>
+            </div>
+            <div class="mt-6 flex h-36 items-end gap-2.5" role="img"
                 aria-label="Notes per day: {{ collect($activity)->map(fn ($d) => $d['label'].' '.$d['count'])->implode(', ') }}">
                 @foreach ($activity as $day)
-                    <div class="group relative flex h-full flex-1 items-end justify-center">
-                        <div class="pointer-events-none absolute -top-1 z-10 -translate-y-full rounded-lg border border-line bg-surface-2 px-2 py-1 text-xs whitespace-nowrap opacity-0 shadow-lg transition group-hover:opacity-100">
-                            <span class="font-semibold">{{ $day['count'] }}</span> {{ Str::plural('note', $day['count']) }} · {{ $day['label'] }}
+                    <div class="group relative flex h-full flex-1 flex-col items-center justify-end gap-2">
+                        <div class="pointer-events-none absolute -top-2 z-10 -translate-y-full rounded-full border border-line bg-solid px-2.5 py-1 text-xs whitespace-nowrap opacity-0 shadow-lg transition group-hover:opacity-100">
+                            <span class="font-bold">{{ $day['count'] }}</span> · {{ $day['label'] }}
                         </div>
-                        <div class="w-full max-w-7 rounded-t bg-brand transition group-hover:brightness-125"
-                            style="height: {{ $day['count'] ? max(4, $day['count'] / $maxDay * 100) : 0 }}%"></div>
+                        <div class="relative w-full max-w-9 flex-1">
+                            <div class="absolute inset-0 rounded-full bg-surface-2"></div>
+                            <div class="absolute inset-x-0 bottom-0 rounded-full bg-brand-gradient transition group-hover:brightness-125"
+                                style="height: {{ $day['count'] ? max(8, $day['count'] / $maxDay * 100) : 0 }}%"></div>
+                        </div>
+                        <span class="text-xs text-muted">{{ mb_substr($day['label'], 0, 2) }}</span>
                     </div>
                 @endforeach
             </div>
-            <div class="mt-2 flex gap-2 text-center text-xs text-muted">
-                @foreach ($activity as $day)
-                    <span class="flex-1">{{ $day['label'] }}</span>
-                @endforeach
-            </div>
         </div>
-    </section>
+
+        {{-- Small stats --}}
+        <div class="col-span-2 grid grid-cols-2 gap-4 lg:col-span-5">
+            @foreach ([
+                ['Audio files', $stats['audio']['count'], 'music', 'bg-violet-500/15 text-violet-400'],
+                ['Recordings', $stats['recording']['count'], 'mic', 'bg-rose-500/15 text-rose-400'],
+                ['Quizzes', $stats['quizzes'], 'quiz', 'bg-amber-500/15 text-amber-400'],
+                ['Minutes processed', $stats['minutes'], 'clock', 'bg-cyan-500/15 text-cyan-400'],
+            ] as [$label, $value, $icon, $tone])
+                <div class="card flex items-center gap-3 p-4">
+                    <span class="icon-tile size-11 {{ $tone }}"><x-icon :name="$icon" :size="19" /></span>
+                    <div class="min-w-0">
+                        <p class="font-display text-2xl leading-none font-extrabold tabular-nums">{{ number_format($value) }}</p>
+                        <p class="mt-1 truncate text-xs text-muted">{{ $label }}</p>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
 </x-layouts.app>

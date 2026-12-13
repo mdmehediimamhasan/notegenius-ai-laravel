@@ -77,7 +77,7 @@
             <div class="no-print card mt-6 p-4" x-data="player('{{ $note->audioUrl() }}', {{ (int) ($note->duration ?? 0) }}, '{{ route('notes.update', $note) }}')">
                 <audio x-ref="audio" :src="src" preload="metadata" @timeupdate="tick" @loadedmetadata="loaded" @ended="playing = false" class="hidden"></audio>
                 <div class="flex items-center gap-4">
-                    <button @click="toggle()" class="grid size-12 shrink-0 place-items-center rounded-full bg-brand text-white" :aria-label="playing ? 'Pause' : 'Play'">
+                    <button @click="toggle()" class="grid size-12 shrink-0 place-items-center rounded-full bg-brand-gradient text-white" :aria-label="playing ? 'Pause' : 'Play'">
                         <template x-if="!playing"><x-icon name="play" :size="20" /></template>
                         <template x-if="playing"><x-icon name="pause" :size="20" /></template>
                     </button>
@@ -85,7 +85,7 @@
                         @keydown.right="nudge(5)" @keydown.left="nudge(-5)">
                         <template x-for="(h, i) in shape" :key="i">
                             <span class="flex-1 rounded-full transition-colors" :style="`height:${h}%`"
-                                :class="i / shape.length < current / (duration || 1) ? 'bg-brand' : 'bg-muted/30'"></span>
+                                :class="i / shape.length < current / (duration || 1) ? 'bg-brand-gradient' : 'bg-muted/30'"></span>
                         </template>
                     </div>
                     <span class="w-24 shrink-0 text-right text-sm text-muted tabular-nums" x-text="fmt(current) + ' / ' + fmt(duration)"></span>
@@ -100,7 +100,7 @@
         <div class="min-w-0">
         {{-- Tabs --}}
         <div class="no-print overflow-x-auto">
-            <div class="inline-flex gap-1 rounded-xl bg-surface-2 p-1" role="tablist">
+            <div class="segmented" role="tablist">
                 @foreach ($tabs as $key => [$label, $icon])
                     <button type="button" role="tab" class="tab" :class="tab === '{{ $key }}' && 'active'" :aria-selected="tab === '{{ $key }}'" @click="tab = '{{ $key }}'">
                         <span class="flex items-center gap-2"><x-icon :name="$icon" :size="16" /> {{ $label }}
@@ -184,7 +184,7 @@
                                     <span x-text="`Question ${index + 1} of ${questions.length}`"></span>
                                     <span x-text="`Score ${score}`"></span>
                                 </div>
-                                <div class="mt-2 h-1.5 rounded-full bg-surface-2"><div class="h-full rounded-full bg-brand transition-all" :style="`width:${(index / questions.length) * 100}%`"></div></div>
+                                <div class="mt-2 h-1.5 rounded-full bg-surface-2"><div class="h-full rounded-full bg-brand-gradient transition-all" :style="`width:${(index / questions.length) * 100}%`"></div></div>
                                 <p class="mt-5 text-lg font-semibold" x-text="current.question"></p>
                                 <div class="mt-4 grid gap-2">
                                     <template x-for="(opt, oi) in current.options" :key="oi">
@@ -231,7 +231,7 @@
             @if ($deck = $decks->first())
                 <div class="card p-5 sm:p-8" x-data="flashcards(@js($deck->questions))" @keydown.window.right="tab === 'flashcards' && go(1)" @keydown.window.left="tab === 'flashcards' && go(-1)">
                     <button @click="flipped = !flipped" class="relative mx-auto block min-h-64 w-full max-w-xl rounded-2xl border border-line p-8 text-center transition"
-                        :class="flipped ? 'bg-brand text-white' : 'bg-surface-2'" aria-live="polite">
+                        :class="flipped ? 'bg-brand-gradient text-white' : 'bg-surface-2'" aria-live="polite">
                         <span class="absolute top-4 left-5 text-xs font-semibold tracking-wide uppercase opacity-60" x-text="flipped ? 'Answer' : 'Question'"></span>
                         <span class="flex min-h-48 items-center justify-center text-xl leading-snug font-semibold" x-text="flipped ? card.back : card.front"></span>
                     </button>
@@ -253,11 +253,11 @@
         <aside id="note-chat" aria-label="Chat about this note"
             :class="chatOpen ? 'translate-y-0' : 'translate-y-full'"
             class="no-print card fixed inset-x-0 bottom-0 z-50 flex h-[85vh] flex-col rounded-b-none transition-transform duration-300
-                xl:sticky xl:top-24 xl:z-auto xl:h-[calc(100vh-16rem)] xl:min-h-[26rem] xl:translate-y-0 xl:rounded-b-2xl"
+                xl:sticky xl:top-24 xl:z-auto xl:h-[calc(100vh-17.5rem)] xl:min-h-[26rem] xl:translate-y-0 xl:rounded-b-2xl"
             x-data="chat('{{ route('notes.chat', $note) }}', @js($chatHistory))"
             @ask-ai.window="chatOpen = true; input = $event.detail; $nextTick(() => $refs.input.focus())">
             <div class="flex items-center gap-3 border-b border-line px-4 py-3">
-                <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-brand text-white"><x-icon name="spark" :size="17" /></span>
+                <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-gradient text-white"><x-icon name="spark" :size="17" /></span>
                 <div class="min-w-0 flex-1">
                     <p class="font-semibold leading-tight">Ask this note</p>
                     <p class="truncate text-xs text-muted">Answers only from “{{ Str::limit($note->title, 40) }}”</p>
@@ -283,7 +283,7 @@
                 <template x-for="(m, i) in messages" :key="i">
                     <div class="flex" :class="m.role === 'user' ? 'justify-end' : 'justify-start'">
                         <div class="max-w-[90%] rounded-2xl px-3.5 py-2 text-[15px]"
-                            :class="m.role === 'user' ? 'bg-brand text-white rounded-br-md' : 'bg-surface-2 rounded-bl-md'">
+                            :class="m.role === 'user' ? 'bg-brand-gradient text-white rounded-br-md' : 'bg-surface-2 rounded-bl-md'">
                             <div class="note-prose prose-sm" :class="m.role === 'user' && '[&_*]:!text-white'" x-html="m.html"></div>
                         </div>
                     </div>
@@ -308,7 +308,7 @@
 
         {{-- Phone: open the chat --}}
         <button type="button" @click="chatOpen = true" x-show="!chatOpen"
-            class="no-print fixed right-4 bottom-4 z-30 inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-5 font-semibold text-white shadow-xl shadow-black/30 xl:hidden">
+            class="no-print fixed right-4 bottom-4 z-30 inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-gradient px-5 font-semibold text-white shadow-xl shadow-black/30 xl:hidden">
             <x-icon name="chat" :size="18" /> Ask AI
         </button>
 

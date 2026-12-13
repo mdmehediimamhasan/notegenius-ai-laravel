@@ -19,7 +19,7 @@
                             <div class="flex-1">
                                 <p class="font-semibold" :class="stage < i && 'text-muted'" x-text="step"></p>
                                 <div x-show="stage === i" class="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2">
-                                    <div class="h-full rounded-full bg-brand transition-all"
+                                    <div class="h-full rounded-full bg-brand-gradient transition-all"
                                         :class="i === 0 ? '' : 'w-1/3 animate-[slide_1.4s_ease-in-out_infinite]'"
                                         :style="i === 0 ? `width:${progress}%` : ''"></div>
                                 </div>
@@ -36,7 +36,7 @@
             @csrf
             <input type="hidden" name="mode" :value="mode">
 
-            <div class="inline-flex rounded-xl bg-surface-2 p-1" role="tablist">
+            <div class="segmented" role="tablist">
                 <button type="button" role="tab" class="tab" :class="mode === 'file' && 'active'" :aria-selected="mode === 'file'" @click="mode = 'file'">
                     <span class="flex items-center gap-2"><x-icon name="upload" :size="16" /> Audio or video file</span>
                 </button>

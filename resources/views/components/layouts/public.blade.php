@@ -5,8 +5,8 @@
     <x-head :title="$title" />
 </head>
 <body>
-    <header class="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur">
-        <div class="mx-auto flex max-w-[1240px] items-center gap-6 px-4 py-3 sm:px-6">
+    <header class="sticky top-0 z-40 px-3 pt-3">
+        <div class="glass mx-auto flex max-w-[1240px] items-center gap-6 !rounded-full py-2 pr-2 pl-5">
             <x-logo />
             <nav class="ml-auto hidden items-center gap-6 text-sm font-medium text-muted md:flex">
                 <a href="{{ route('home') }}#how" class="hover:text-ink">How it works</a>

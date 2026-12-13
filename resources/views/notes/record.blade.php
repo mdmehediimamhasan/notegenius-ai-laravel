@@ -73,7 +73,7 @@
                 <h2 class="font-display text-2xl font-bold">Working on your recording</h2>
                 <p class="mt-1 text-muted" x-text="statusText"></p>
                 <div class="mt-6 h-2 overflow-hidden rounded-full bg-surface-2">
-                    <div class="h-full rounded-full bg-brand transition-all" :style="`width:${progress}%`"></div>
+                    <div class="h-full rounded-full bg-brand-gradient transition-all" :style="`width:${progress}%`"></div>
                 </div>
             </section>
 

@@ -15,47 +15,55 @@
             ['settings', 'Settings', 'settings'],
         ];
         $user = auth()->user();
+        $noteCount = $user->notes()->count();
     @endphp
 
     <div x-data="{ open: false }" class="flex min-h-screen">
         {{-- Mobile overlay --}}
-        <div x-show="open" x-cloak x-transition.opacity @click="open = false" class="fixed inset-0 z-40 bg-black/60 lg:hidden"></div>
+        <div x-show="open" x-cloak x-transition.opacity @click="open = false" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"></div>
 
-        {{-- Sidebar --}}
-        <aside :class="open ? 'translate-x-0' : '-translate-x-full'"
-            class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-line bg-surface transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0">
-            <div class="flex items-center justify-between px-5 py-5">
+        {{-- Floating glass sidebar --}}
+        <aside :class="open ? 'translate-x-0' : '-translate-x-[110%]'"
+            class="fixed inset-y-3 left-3 z-50 flex w-[260px] flex-col overflow-hidden rounded-[1.75rem] border border-line bg-solid/95 shadow-2xl transition-transform
+                lg:sticky lg:top-3 lg:h-[calc(100vh-1.5rem)] lg:translate-x-0 lg:bg-surface lg:shadow-[var(--shadow)] lg:backdrop-blur-2xl">
+            <div class="flex items-center justify-between px-5 pt-5 pb-4">
                 <x-logo />
-                <button class="grid size-11 place-items-center rounded-xl text-muted lg:hidden" @click="open = false" aria-label="Close menu">
+                <button class="grid size-10 place-items-center rounded-full text-muted hover:bg-surface-2 lg:hidden" @click="open = false" aria-label="Close menu">
                     <x-icon name="x" />
                 </button>
             </div>
 
-            <div class="px-4 pb-3">
+            <div class="px-4 pb-4">
                 <a href="{{ route('notes.create') }}" class="btn-primary w-full">
                     <x-icon name="plus" :size="18" /> New note
                 </a>
             </div>
 
-            <nav class="flex-1 space-y-1 overflow-y-auto px-3" aria-label="Main">
+            <p class="px-6 pb-2 text-xs font-semibold text-muted/80">Workspace</p>
+            <nav class="flex-1 space-y-1 overflow-y-auto px-4" aria-label="Main">
                 @foreach ($nav as [$route, $label, $icon])
                     @php $active = request()->routeIs($route) || ($route === 'notes.index' && request()->routeIs('notes.show')); @endphp
                     <a href="{{ route($route) }}" @class(['nav-link', 'active' => $active]) @if ($active) aria-current="page" @endif>
                         <x-icon :name="$icon" :size="19" /> {{ $label }}
+                        @if ($route === 'notes.index' && $noteCount)
+                            <span class="ml-auto rounded-full bg-surface-2 px-2 py-0.5 text-xs text-muted tabular-nums">{{ $noteCount }}</span>
+                        @endif
                     </a>
                 @endforeach
             </nav>
 
-            <div class="mx-3 mb-3 rounded-2xl bg-brand-soft p-4">
-                <p class="text-sm font-semibold text-ink">NoteGenius Pro</p>
-                <p class="mt-1 text-xs leading-relaxed text-muted">Longer recordings, priority AI models and team sharing.</p>
-                <a href="{{ route('pricing') }}" class="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-brand-ink hover:underline">
-                    See plans <x-icon name="arrow-right" :size="14" />
+            <div class="relative mx-4 mb-3 overflow-hidden rounded-3xl border border-white/10 bg-brand-gradient p-4 text-white">
+                <div class="absolute -top-8 -right-8 size-28 rounded-full bg-white/15" aria-hidden="true"></div>
+                <div class="absolute -right-2 -bottom-10 size-20 rounded-full bg-cyan-300/25" aria-hidden="true"></div>
+                <p class="relative flex items-center gap-1.5 text-sm font-bold"><x-icon name="spark" :size="16" /> NoteGenius Pro</p>
+                <p class="relative mt-1 text-xs leading-relaxed text-white/80">Longer recordings, priority models and team sharing.</p>
+                <a href="{{ route('pricing') }}" class="relative mt-3 inline-flex min-h-9 items-center gap-1 rounded-full bg-white px-3.5 text-xs font-bold text-violet-700">
+                    See plans <x-icon name="arrow-right" :size="13" />
                 </a>
             </div>
 
             <div class="flex items-center gap-3 border-t border-line px-4 py-4">
-                <span class="grid size-9 shrink-0 place-items-center rounded-full bg-brand font-semibold text-white">
+                <span class="grid size-10 shrink-0 place-items-center rounded-full bg-brand-gradient font-bold text-white ring-2 ring-white/10">
                     {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
                 </span>
                 <div class="min-w-0 flex-1">
@@ -64,7 +72,7 @@
                 </div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button class="grid size-10 place-items-center rounded-xl text-muted hover:bg-red-500/10 hover:text-red-500" title="Sign out" aria-label="Sign out">
+                    <button class="grid size-10 place-items-center rounded-full text-muted hover:bg-red-500/10 hover:text-red-500" title="Sign out" aria-label="Sign out">
                         <x-icon name="logout" :size="18" />
                     </button>
                 </form>
@@ -73,25 +81,33 @@
 
         {{-- Main --}}
         <div class="flex min-w-0 flex-1 flex-col">
-            <header class="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-bg/85 px-4 py-3 backdrop-blur sm:px-6">
-                <button class="grid size-11 place-items-center rounded-xl text-muted hover:bg-surface-2 lg:hidden" @click="open = true" aria-label="Open menu">
-                    <x-icon name="menu" />
-                </button>
-                <form action="{{ route('notes.index') }}" method="GET" class="relative max-w-md flex-1" role="search">
-                    <x-icon name="search" :size="18" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
-                    <label for="global-search" class="sr-only">Search notes</label>
-                    <input id="global-search" name="search" value="{{ request('search') }}" type="search"
-                        placeholder="Search your notes…" class="field !py-2 pl-10">
-                </form>
-                <div class="ml-auto flex items-center gap-1">
-                    <button type="button" x-data @click="$store.theme.toggle()" class="grid size-11 place-items-center rounded-xl text-muted hover:bg-surface-2 hover:text-ink" aria-label="Toggle light and dark mode">
-                        <span x-show="$store.theme.dark"><x-icon name="sun" :size="19" /></span>
-                        <span x-show="!$store.theme.dark" x-cloak><x-icon name="moon" :size="19" /></span>
+            <header class="sticky top-0 z-30 px-3 pt-3 sm:px-5">
+                <div class="glass flex items-center gap-3 !rounded-full px-2 py-2 sm:px-3">
+                    <button class="grid size-10 place-items-center rounded-full text-muted hover:bg-surface-2 lg:hidden" @click="open = true" aria-label="Open menu">
+                        <x-icon name="menu" />
                     </button>
+                    <form action="{{ route('notes.index') }}" method="GET" class="relative max-w-md flex-1" role="search">
+                        <x-icon name="search" :size="18" class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted" />
+                        <label for="global-search" class="sr-only">Search notes</label>
+                        <input id="global-search" name="search" value="{{ request('search') }}" type="search"
+                            placeholder="Search your notes…" class="field !rounded-full !border-transparent !py-2 pl-11">
+                    </form>
+                    <div class="ml-auto flex items-center gap-1.5">
+                        <a href="{{ route('notes.record') }}" class="hidden min-h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold text-muted hover:bg-surface-2 hover:text-ink sm:inline-flex">
+                            <span class="size-2 rounded-full bg-rose-500 shadow-[0_0_10px] shadow-rose-500"></span> Record
+                        </a>
+                        <button type="button" x-data @click="$store.theme.toggle()" class="grid size-10 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-ink" aria-label="Toggle light and dark mode">
+                            <span x-show="$store.theme.dark"><x-icon name="sun" :size="19" /></span>
+                            <span x-show="!$store.theme.dark" x-cloak><x-icon name="moon" :size="19" /></span>
+                        </button>
+                        <a href="{{ route('settings') }}" class="grid size-10 place-items-center rounded-full bg-brand-gradient text-sm font-bold text-white" aria-label="Account settings">
+                            {{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}
+                        </a>
+                    </div>
                 </div>
             </header>
 
-            <main class="w-full max-w-[1240px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+            <main class="w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
                 <x-flash />
                 {{ $slot }}
             </main>
