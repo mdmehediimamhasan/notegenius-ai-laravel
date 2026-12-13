@@ -1,9 +1,9 @@
 @props(['note'])
 <a href="{{ route('notes.show', $note) }}"
     class="group flex items-center gap-4 rounded-2xl p-3 transition hover:bg-surface-2">
-    <x-source-icon :type="$note->source_type" style="view-transition-name: note-icon-{{ $note->id }}" />
+    <x-source-icon :type="$note->source_type" data-vt="note-icon-{{ $note->id }}" />
     <div class="min-w-0 flex-1">
-        <p class="truncate font-semibold text-ink" style="view-transition-name: note-title-{{ $note->id }}">{{ $note->title }}</p>
+        <p class="truncate font-semibold text-ink">{{ $note->title }}</p>
         <p class="truncate text-sm text-muted">{{ $note->excerpt(90) ?: 'No content yet' }}</p>
     </div>
     <div class="hidden shrink-0 text-right sm:block">

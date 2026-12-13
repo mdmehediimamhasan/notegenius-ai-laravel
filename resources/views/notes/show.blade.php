@@ -28,7 +28,7 @@
             <x-source-icon :type="$note->source_type" class="!size-12" style="view-transition-name: note-icon-{{ $note->id }}" />
             <div class="min-w-0 flex-1">
                 <div x-show="!editingTitle" class="flex items-start gap-2">
-                    <h1 class="font-display text-2xl leading-tight font-bold tracking-tight sm:text-3xl" style="view-transition-name: note-title-{{ $note->id }}">{{ $note->title }}</h1>
+                    <h1 class="font-display text-2xl leading-tight font-bold tracking-tight sm:text-3xl">{{ $note->title }}</h1>
                     <button @click="editingTitle = true; $nextTick(() => $refs.title.focus())" class="no-print mt-1 grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface-2 hover:text-ink" aria-label="Rename note">
                         <x-icon name="edit" :size="16" />
                     </button>

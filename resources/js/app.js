@@ -544,6 +544,22 @@ function initReveal() {
     });
 }
 
+// Morph only the note you clicked: name its icon/title right before navigating.
+document.addEventListener('click', (e) => {
+    const link = e.target.closest?.('a[href*="/notes/"]');
+    if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    const scope = link.closest('article') || link;
+    scope.querySelectorAll('[data-vt]').forEach((el) => (el.style.viewTransitionName = el.dataset.vt));
+}, true);
+// Clear names again if the user comes back via the back/forward cache.
+window.addEventListener('pageshow', () => {
+    document.querySelectorAll('[data-vt]').forEach((el) => (el.style.viewTransitionName = ''));
+});
+// Pages that arrive through a view transition skip their own entrance animation.
+window.addEventListener('pagereveal', (e) => {
+    if (e.viewTransition) document.documentElement.classList.add('vt-arrived');
+});
+
 const boot = () => {
     initPills();
     initReveal();

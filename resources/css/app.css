@@ -310,8 +310,8 @@
             inset 0 -6px 12px -6px rgb(255 255 255 / 0.25),
             0 8px 22px -8px rgb(124 58 237 / 0.85);
         transition:
-            transform 0.55s cubic-bezier(0.34, 1.36, 0.5, 1),
-            width 0.55s cubic-bezier(0.34, 1.36, 0.5, 1);
+            transform 0.45s cubic-bezier(0.3, 1.15, 0.45, 1),
+            width 0.45s cubic-bezier(0.3, 1.15, 0.45, 1);
     }
     .badge {
         @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold;
@@ -410,30 +410,57 @@
 .vt-page { view-transition-name: page; }
 
 ::view-transition-group(*) {
-    animation-duration: 0.5s;
+    animation-duration: 0.45s;
     animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
-    animation-duration: 0.35s;
+    animation-duration: 0.3s;
+}
+/* Page content: old page fades out first, then the new one rises in. They never overlap. */
+::view-transition-group(page) {
+    animation: none;
 }
 ::view-transition-old(page) {
-    animation: vt-out 0.28s cubic-bezier(0.4, 0, 1, 1) both;
+    animation: vt-out 0.16s ease-in both;
 }
 ::view-transition-new(page) {
-    animation: vt-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+    animation: vt-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+::view-transition-old(page),
+::view-transition-new(page) {
+    mix-blend-mode: normal;
+    height: auto;
+    width: 100%;
+    object-fit: none;
+    object-position: top left;
 }
 @keyframes vt-out {
-    to { opacity: 0; transform: translateY(-10px) scale(0.985); filter: blur(6px); }
+    to { opacity: 0; }
 }
 @keyframes vt-in {
-    from { opacity: 0; transform: translateY(18px) scale(0.985); filter: blur(8px); }
+    from { opacity: 0; transform: translateY(14px); }
 }
-/* Theme switch: circular reveal from the toggle (set up in app.js) */
+
+/* Theme switch: one root snapshot, revealed by a growing circle (app.js) */
+html.theme-vt * {
+    view-transition-name: none !important;
+}
 html.theme-vt::view-transition-old(root),
 html.theme-vt::view-transition-new(root) {
     animation: none;
     mix-blend-mode: normal;
+}
+html.theme-vt::view-transition-old(root) {
+    z-index: 1;
+}
+html.theme-vt::view-transition-new(root) {
+    z-index: 2;
+}
+
+/* A page that arrived through a view transition skips its own entrance animations */
+html.vt-arrived .rise {
+    animation: none;
 }
 
 /* Sections that glide in as you scroll (JS adds .reveal only when it can observe) */
