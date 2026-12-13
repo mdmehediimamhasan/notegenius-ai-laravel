@@ -12,6 +12,8 @@ NoteGenius turns audio, video or pasted text into clean, structured study notes,
 ![Alpine.js](https://img.shields.io/badge/Alpine.js-3-8BC0D0?logo=alpinedotjs&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-18_passing-22c55e)
 
+**[Live demo → notegenius-laravel.onrender.com](https://notegenius-laravel.onrender.com)**
+
 <img src="docs/screenshots/landing.jpg" alt="NoteGenius landing page" width="100%">
 
 </div>
