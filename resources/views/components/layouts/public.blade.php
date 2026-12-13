@@ -5,6 +5,7 @@
     <x-head :title="$title" />
 </head>
 <body>
+    <x-ambient />
     <header class="sticky top-0 z-40 px-3 pt-3">
         <div class="glass mx-auto flex max-w-[1240px] items-center gap-6 !rounded-full py-2 pr-2 pl-5">
             <x-logo />

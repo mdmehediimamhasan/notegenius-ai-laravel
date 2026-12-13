@@ -113,7 +113,7 @@
         </div>
 
         {{-- Notes --}}
-        <section x-show="tab === 'notes'" class="card mt-4 p-6 sm:p-10">
+        <section x-show="tab === 'notes'" class="rise card mt-4 p-6 sm:p-10" style="--i: 1">
             @if ($note->generated_notes)
                 <div class="no-print mb-4 flex justify-end">
                     <button x-data="copier(@js($note->generated_notes))" @click="copy()" class="btn-ghost !min-h-9 text-xs">

@@ -5,6 +5,7 @@
     <x-head :title="$title" />
 </head>
 <body class="h-full">
+    <x-ambient />
     @php
         $nav = [
             ['dashboard', 'Dashboard', 'dashboard'],

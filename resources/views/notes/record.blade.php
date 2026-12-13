@@ -32,7 +32,7 @@
 
                 <div class="mt-10 flex items-center gap-5">
                     <template x-if="state === 'idle'">
-                        <button @click="start()" class="grid size-20 place-items-center rounded-full bg-rose-500 text-white shadow-lg shadow-rose-500/30 transition hover:scale-105" aria-label="Start recording">
+                        <button @click="start()" class="pulse-ring grid size-20 place-items-center rounded-full bg-rose-500 text-white shadow-lg shadow-rose-500/30 transition hover:scale-105" aria-label="Start recording">
                             <x-icon name="mic" :size="30" />
                         </button>
                     </template>

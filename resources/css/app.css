@@ -86,9 +86,11 @@
     body::before {
         content: '';
         position: fixed;
-        inset: 0;
+        inset: -25%;
         z-index: -1;
         pointer-events: none;
+        animation: aurora 38s ease-in-out infinite alternate;
+        will-change: transform;
         background:
             radial-gradient(60rem 36rem at 12% -8%, var(--glow-1), transparent 60%),
             radial-gradient(44rem 30rem at 92% 4%, var(--glow-2), transparent 60%),
@@ -284,14 +286,6 @@
     transition: height 0.08s linear;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-        animation: none !important;
-        transition: none !important;
-    }
-}
 
 @media print {
     aside,
@@ -318,4 +312,165 @@
 @keyframes slide {
     0% { transform: translateX(-100%); }
     100% { transform: translateX(300%); }
+}
+
+
+/* ================= Motion ================= */
+
+/* Slow drifting aurora behind the app */
+@keyframes aurora {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+    33% { transform: translate3d(4%, 3%, 0) rotate(8deg) scale(1.08); }
+    66% { transform: translate3d(-3%, 5%, 0) rotate(-6deg) scale(1.04); }
+    100% { transform: translate3d(2%, -4%, 0) rotate(4deg) scale(1.1); }
+}
+
+/* Floating orbs and sparkles (see components/ambient.blade.php) */
+.ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+}
+.ambient .orb {
+    position: absolute;
+    border-radius: 9999px;
+    opacity: 0.55;
+    background: radial-gradient(circle at 30% 30%, var(--c1), transparent 70%);
+    animation: float var(--t, 26s) ease-in-out infinite alternate;
+    animation-delay: var(--d, 0s);
+}
+.ambient .spark {
+    position: absolute;
+    bottom: -12px;
+    width: var(--s, 4px);
+    height: var(--s, 4px);
+    border-radius: 9999px;
+    background: var(--c, #c4b5fd);
+    box-shadow: 0 0 10px var(--c, #c4b5fd);
+    opacity: 0;
+    animation: rise var(--t, 18s) linear infinite;
+    animation-delay: var(--d, 0s);
+}
+[data-theme='light'] .ambient .spark {
+    box-shadow: none;
+}
+@keyframes float {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(var(--x, 40px), var(--y, -30px), 0) scale(1.15); }
+    100% { transform: translate3d(calc(var(--x, 40px) * -0.6), calc(var(--y, -30px) * -1), 0) scale(0.95); }
+}
+@keyframes rise {
+    0% { transform: translate3d(0, 0, 0); opacity: 0; }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.6; }
+    100% { transform: translate3d(var(--x, 30px), -105vh, 0); opacity: 0; }
+}
+
+/* Entrance: cards rise in, staggered with style="--i: n" */
+@keyframes rise-in {
+    from { opacity: 0; transform: translateY(14px) scale(0.985); }
+    to { opacity: 1; transform: none; }
+}
+.rise {
+    animation: rise-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+/* Equalizer bars that breathe */
+@keyframes eq {
+    0%, 100% { transform: scaleY(0.45); }
+    50% { transform: scaleY(1); }
+}
+.eq > span {
+    transform-origin: center;
+    animation: eq 1.6s ease-in-out infinite;
+    animation-delay: calc(var(--n, 0) * -0.13s);
+}
+a:hover .logo-eq path,
+.logo-eq.live path {
+    animation: eq 0.9s ease-in-out infinite;
+    transform-origin: center;
+    transform-box: fill-box;
+}
+.logo-eq path:nth-child(2) { animation-delay: -0.2s !important; }
+.logo-eq path:nth-child(3) { animation-delay: -0.4s !important; }
+.logo-eq path:nth-child(4) { animation-delay: -0.6s !important; }
+
+/* Gentle bobbing for floating chips */
+@keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+.bob {
+    animation: bob 5s ease-in-out infinite;
+}
+.bob-slow {
+    animation: bob 7s ease-in-out infinite;
+    animation-delay: -2s;
+}
+
+/* Light sweep across primary buttons on hover */
+.btn-primary {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+.btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.35) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.7s ease;
+}
+.btn-primary:hover::after {
+    transform: translateX(120%);
+}
+
+/* Slowly shifting gradient on the hero tiles */
+@keyframes shift {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 100% 50%; }
+}
+.bg-animated {
+    background: linear-gradient(120deg, #7c3aed, #6366f1, #8b5cf6, #0ea5e9, #7c3aed);
+    background-size: 300% 300%;
+    animation: shift 14s ease-in-out infinite alternate;
+}
+
+/* Chart bars grow up from the baseline */
+@keyframes grow {
+    from { height: 0; }
+    to { height: var(--h); }
+}
+.grow-bar {
+    height: var(--h);
+    animation: grow 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(0.3s + var(--i, 0) * 80ms);
+}
+
+/* Soft pulse ring, e.g. around the record button */
+@keyframes ring {
+    0% { box-shadow: 0 0 0 0 rgb(244 63 94 / 0.45); }
+    100% { box-shadow: 0 0 0 18px rgb(244 63 94 / 0); }
+}
+.pulse-ring {
+    animation: ring 2s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        animation-duration: 0s !important;
+        transition: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ambient { display: none; }
 }

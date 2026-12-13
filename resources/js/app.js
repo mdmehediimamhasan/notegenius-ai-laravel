@@ -43,6 +43,22 @@ function postWithProgress(url, data, onProgress) {
 }
 
 document.addEventListener('alpine:init', () => {
+    // Numbers count up from 0 when they first appear: <p x-data x-countup="42">
+    Alpine.directive('countup', (el, { expression }) => {
+        const target = Number(expression) || 0;
+        if (!target || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const fmt = new Intl.NumberFormat();
+        const start = performance.now();
+        const dur = Math.min(1400, 500 + target * 40);
+        el.textContent = '0';
+        const step = (now) => {
+            const p = Math.min(1, (now - start) / dur);
+            el.textContent = fmt.format(Math.round(target * (1 - Math.pow(1 - p, 3))));
+            if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    });
+
     Alpine.store('theme', {
         dark: document.documentElement.dataset.theme !== 'light',
         toggle() {

@@ -34,9 +34,9 @@
                     </div>
                     <div class="flex items-center gap-3 px-5 py-4">
                         <span class="grid size-10 shrink-0 place-items-center rounded-full bg-brand-gradient text-white"><x-icon name="pause" :size="16" /></span>
-                        <div class="flex h-10 flex-1 items-center gap-[2px]" aria-hidden="true">
+                        <div class="eq flex h-10 flex-1 items-center gap-[2px]" aria-hidden="true">
                             @foreach ([30, 50, 70, 45, 85, 60, 95, 75, 40, 65, 90, 55, 35, 70, 80, 50, 60, 40, 75, 55, 30, 65, 45, 80, 50, 35, 60, 40, 55, 30] as $i => $h)
-                                <span class="flex-1 rounded-full {{ $i < 12 ? 'bg-brand-gradient' : 'bg-muted/30' }}" style="height: {{ $h }}%"></span>
+                                <span class="flex-1 rounded-full {{ $i < 12 ? 'bg-brand-gradient' : 'bg-muted/30' }}" style="height: {{ $h }}%; --n: {{ $i }}"></span>
                             @endforeach
                         </div>
                         <span class="text-xs text-muted tabular-nums">19:04</span>
@@ -60,11 +60,11 @@
                     </div>
                 </div>
                 {{-- Floating glass chips --}}
-                <div class="glass absolute -bottom-7 -left-5 hidden items-center gap-2.5 !rounded-2xl px-3.5 py-2.5 text-sm sm:flex" aria-hidden="true">
+                <div class="bob glass absolute -bottom-7 -left-5 hidden items-center gap-2.5 !rounded-2xl px-3.5 py-2.5 text-sm sm:flex" aria-hidden="true">
                     <span class="icon-tile size-8 bg-emerald-500/15 text-emerald-400"><x-icon name="check" :size="16" /></span>
                     <span><span class="font-bold">Transcribed</span><br><span class="text-xs text-muted">48 min in 14 s</span></span>
                 </div>
-                <div class="glass absolute -top-9 -right-4 hidden max-w-60 items-start gap-2.5 !rounded-2xl px-3.5 py-3 text-sm sm:flex" aria-hidden="true">
+                <div class="bob-slow glass absolute -top-9 -right-4 hidden max-w-60 items-start gap-2.5 !rounded-2xl px-3.5 py-3 text-sm sm:flex" aria-hidden="true">
                     <span class="icon-tile size-8 bg-brand-gradient text-white"><x-icon name="chat" :size="15" /></span>
                     <span><span class="font-bold">Ask AI</span><br><span class="text-xs text-muted">“Where is most ATP made?” → Electron transport chain</span></span>
                 </div>
@@ -74,7 +74,7 @@
     </section>
 
     {{-- How it works --}}
-    <section id="how" class="relative overflow-hidden bg-brand-gradient text-white">
+    <section id="how" class="relative overflow-hidden bg-animated text-white">
         <div class="mx-auto max-w-[1240px] px-4 py-16 sm:px-6">
             <h2 class="font-display text-3xl font-bold tracking-tight sm:text-4xl">From audio to answers in three steps</h2>
             <div class="mt-10 grid gap-8 md:grid-cols-3">
@@ -105,7 +105,7 @@
                 ['mic', 'Live recording', 'Record in the browser with live captions as a backup transcript.'],
                 ['download', 'Export anywhere', 'Download Markdown or save a clean PDF straight from the note.'],
             ] as [$icon, $title, $body])
-                <div class="card card-hover p-6">
+                <div class="rise card card-hover p-6" style="--i: {{ $loop->index }}">
                     <span class="icon-tile size-12 bg-brand-gradient text-white shadow-lg shadow-violet-500/30"><x-icon :name="$icon" :size="20" /></span>
                     <h3 class="mt-4 text-lg font-bold">{{ $title }}</h3>
                     <p class="mt-1.5 text-muted">{{ $body }}</p>
